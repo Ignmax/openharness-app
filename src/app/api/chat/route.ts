@@ -32,8 +32,7 @@ import { locale, mark, tr } from "@/lib/i18n";
 const MAX_CHAT_CONTENT_LENGTH = 32_000;
 const AUTOCOMPACT = ["300000", "400000", "500000", "1000000"];
 const pick = (v: unknown, allowed: string[]) => (typeof v === "string" && allowed.includes(v) ? v : null);
-const NOT_LOGGED_IN =
-  mark("Claude is not logged in. Open Terminal, type `claude` and then `/login`. Then reload this page.");
+const NO_AI = mark("No AI is connected yet, so I cannot answer. Connect one first, then press Try again. Your message is saved.");
 const CLAUDE_REASONS = {
   auth: mark("Claude is not logged in with this account."),
   limit: mark("The usage limit of this Claude login is reached."),
@@ -152,12 +151,9 @@ export async function POST(req: Request) {
   }
   const early = await choose(known, content);
   if (!early.free && early.target.kind === "claude") {
+    // Not logged in: look again, so a login of a moment ago counts. Still not: the answer is saved as a failure with the ways on.
     const login = early.target.account.id;
-    if (!(await getAuthStatus(false, login)).loggedIn) {
-      getAuthStatus(true, login); // refresh cache so a fresh /login is noticed on the next try
-      // With something else to switch to, the answer is saved as a failure that offers it.
-      if (!hasOtherAccount(login)) return NextResponse.json({ error: tr(NOT_LOGGED_IN) }, { status: 503 });
-    }
+    if (!(await getAuthStatus(false, login)).loggedIn) await getAuthStatus(true, login);
   }
 
   // Save the user message first: it is never lost, also not while it waits its turn, on Stop or after a crash.
@@ -266,7 +262,8 @@ export async function POST(req: Request) {
         };
         if (!free && target.kind === "fail") return answerFail(target.fail, target.reason, chosen.model);
         if (!free && target.kind === "claude" && !(await getAuthStatus(false, target.account.id)).loggedIn) {
-          return answerFail(failure("auth", "claude", "Claude", target.account, "").fail, tr(CLAUDE_REASONS.auth), chosen.model);
+          const other = hasOtherAccount(target.account.id);
+          return answerFail(failure(other ? "auth" : "none", "claude", "Claude", target.account, "").fail, tr(other ? CLAUDE_REASONS.auth : NO_AI), chosen.model);
         }
 
         // Only Claude can search here. Another model would make up shops and prices, so it says so instead.

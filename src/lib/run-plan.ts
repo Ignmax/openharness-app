@@ -88,7 +88,7 @@ function icloudNote(st: FileStatus, where: string): { label: string; prompt: str
     prompt:
       `Let op: ${st.dataless} van de ${st.total} bestanden in ${where} staan alleen in iCloud, niet op deze Mac. ` +
       `Lezen daarvan is geblokkeerd, want het kan blijven hangen. ${local} ` +
-      `Heb je meer nodig, zeg de gebruiker dan dat hij in Finder op die map "Altijd bewaren op deze Mac" kiest.`,
+      `Heb je meer nodig, zeg dan dat dit kan door in Finder op die map "Altijd bewaren op deze Mac" te kiezen.`,
   };
 }
 
@@ -176,7 +176,7 @@ async function planPersonal(thread: ChatThread, content: string, ask: boolean, l
     }),
     vault ? VAULT_RULES : "",
     others.length
-      ? `de gebruiker noemde expliciet ${others.map((b) => `@${b.name}`).join(", ")} in zijn bericht. Wil je die bot direct laten meedenken, eindig je antwoord dan met precies één regel ">> @Naam: je vraag" en niets erna. Roep nooit een andere bot aan. Beschikbaar:\n${others.map((b) => `- ${b.name}: ${b.job}`).join("\n")}`
+      ? `De gebruiker noemde expliciet ${others.map((b) => `@${b.name}`).join(", ")} in zijn bericht. Wil je die bot direct laten meedenken, eindig je antwoord dan met precies één regel ">> @Naam: je vraag" en niets erna. Roep nooit een andere bot aan. Beschikbaar:\n${others.map((b) => `- ${b.name}: ${b.job}`).join("\n")}`
       : "",
     cheap(choice.model),
   ].filter(Boolean).join("\n\n");
@@ -347,7 +347,7 @@ export async function planRun(asked: ChatThread, content: string, threads: ChatT
     const prompt = [
       BASE_RULES,
       "Voor de agenda gebruik je de Google Agenda-connector. Lezen mag direct. Voor maken, wijzigen of verwijderen roep je de tool " +
-        "gewoon aan: OpenHarness toont de gebruiker dan een goedkeuringskaart. Vraag het dus niet eerst in de chat.",
+        "gewoon aan: OpenHarness toont dan een goedkeuringskaart. Vraag het dus niet eerst in de chat.",
       vault ? VAULT_RULES : "De Obsidian-vault is niet gevonden op deze Mac.",
       cheap(choice.model),
     ].filter(Boolean).join("\n\n");

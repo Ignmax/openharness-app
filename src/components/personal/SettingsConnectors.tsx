@@ -23,12 +23,18 @@ interface Item {
   open: View;
 }
 
-export function Connectors({ bots, act }: SettingsProps) {
+// The page of one connector, by the key of its row.
+const pageOf = (key?: string): View => {
+  const entry = catalogEntry(key);
+  return !key ? { at: "list" } : entry ? { at: "connect", entry } : CONNECTORS.some((c) => c.id === key) ? { at: "builtin", id: key as BuiltinConnector } : { at: "own", id: key };
+};
+
+export function Connectors({ bots, act, firstConnector }: SettingsProps) {
   const data = useOwnConnectors();
   const online = useOnline();
   const [failed, setFailed] = useState(false);
   const [vaultClosed, setVaultClosed] = useState(false);
-  const [view, setView] = useState<View>({ at: "list" });
+  const [view, setView] = useState<View>(() => pageOf(firstConnector));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
   const [held, setHeld] = useState<string | null>(null); // just connected: drawn in its old place first, then it moves

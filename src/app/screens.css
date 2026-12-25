@@ -245,7 +245,7 @@ html[data-oh-theme=dark] .oh2 .bk{--bk:oklch(from var(--bc) .37 min(c,.085) h)}
 .oh2 .fail p{-webkit-user-select:text;user-select:text}
 .oh2 .fail small{display:block;margin-top:2px;color:var(--ink)}
 .oh2 .fail .ask-f{margin-top:10px}
-.oh2 .fail .b{max-width:100%;background:var(--sheet)}
+.oh2 .fail .b{max-width:100%}.oh2 .fail .b:not(.p){background:var(--sheet)}
 .oh2 .fail .err{color:var(--fc)}
 
 /* Settings > Providers */
@@ -305,3 +305,13 @@ html[data-oh-theme=dark] .oh2 .bk{--bk:oklch(from var(--bc) .37 min(c,.085) h)}
 /* The Mac app: an arrow on buttons, a hand only on links, and a calmer window when another app is in front. */
 html.is-tauri :is(.oh2,.oh2-vars) :is(button,summary,select,label,input[type=range],input[type=checkbox],.cd-file,.btn-inline){cursor:default}
 html.is-tauri.oh-behind .oh2 aside,html.is-tauri.oh-behind .oh2 header{opacity:.62}
+
+/* The checks in the chat of the setup bot, and the screen without bots. */
+.oh2 .setup{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:8px 0 20px}
+.oh2 .setup-say{margin:0;text-align:center;font-size:14px;color:var(--ink)}
+.oh2 .setup .grp{margin:0}
+.oh2 .no-bots{position:absolute;inset:0;overflow:auto;display:grid;align-content:center;justify-items:center;gap:18px;padding:24px 16px}
+.oh2 .alone{position:absolute;inset:0;margin:8px}
+.oh2 .no-bots h1{margin:0;font-size:22px}
+.oh2 .no-bots .grp{width:min(480px,100%)}
+@media(max-width:760px){.oh2 .no-bots .btn{min-height:44px}.oh2 .alone{margin:0}}

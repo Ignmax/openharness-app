@@ -383,7 +383,7 @@ function stopTurn(w: Warm, t: Turn) {
   if (w.turn !== t) return;
   t.stopped = true;
   const write = (l: string) => w.child.stdin.writable && w.child.stdin.write(l);
-  for (const id of t.open) write(controlReply(id, denyReply("Stopped by de gebruiker."))); // the engine hears "no" first
+  for (const id of t.open) write(controlReply(id, denyReply("Stopped by the user."))); // the engine hears "no" first
   t.open.clear();
   kill(w); // shortcut: Stop kills the warm process, the next message cold-resumes (~2 s); try an interrupt request if that hurts
 }

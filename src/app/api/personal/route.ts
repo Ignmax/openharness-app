@@ -11,6 +11,7 @@ import { ActionError, addFact, applyPersonal } from "@/lib/personal";
 import { sanitizeErrorMessage } from "@/lib/security";
 import { slimState } from "@/lib/slim";
 import { changeMemory, loadState, projectFilePath, readProjectFile, readWorkspaceFiles, updateState, writeProjectFile } from "@/lib/store";
+import { taskStore } from "@/lib/tasks";
 import { tr } from "@/lib/i18n";
 
 // Read-only preview of a project file. Only ids that are in the state reach the disk.
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
     });
     // After saving, so a crash never leaves a project that points at missing files.
     if (a.action === "chat.delete") stopWarm(String(a.id));
+    if (a.action === "bot.delete") taskStore.update((t) => t.tasks.filter((x) => x.botId === id).forEach((x) => (x.enabled = false))); // they would only fail
     // Deleting a bot or a project takes chats along; an answer of one of those stops too.
     for (const r of listRuns()) if (!state.threads.some((t) => t.id === r.threadId)) stopWarm(r.threadId);
     if (a.action === "project.removeFile") fs.rmSync(projectFilePath(String(a.id), id), { force: true });

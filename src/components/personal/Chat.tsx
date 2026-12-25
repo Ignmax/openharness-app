@@ -113,7 +113,7 @@ function Badge({ m, pick, onPick }: { m: ChatMessage; pick?: Pick; onPick?: (p: 
 
 let greeted = false; // the entrance plays once per opened app, not for every new chat
 
-export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask, pick, onPick, onAgain, onProviders, running, waiting = [], loadFailed, onRetry, onBot, onStarter }: { waiting?: string[]; loadFailed?: boolean; onRetry?: () => void; name: string; onStarter: (text: string) => void; thread: ChatThread; onBot: (id: string, from: "hello" | "message") => void; bots: Bot[]; approvals: PendingApproval[]; onApprove: (id: string, d: "deny" | "allow_once") => void; onRerunTask?: (taskId: string) => void; running: boolean } & FailActions) {
+export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask, pick, onPick, onAgain, onProviders, running, waiting = [], loadFailed, onRetry, onBot, onStarter, top }: { top?: React.ReactNode; /* checks of the setup bot, above the messages */ waiting?: string[]; loadFailed?: boolean; onRetry?: () => void; name: string; onStarter: (text: string) => void; thread: ChatThread; onBot: (id: string, from: "hello" | "message") => void; bots: Bot[]; approvals: PendingApproval[]; onApprove: (id: string, d: "deny" | "allow_once") => void; onRerunTask?: (taskId: string) => void; running: boolean } & FailActions) {
   const open = approvals.find((a) => a.threadId === thread.id && a.status === "pending");
   const firstOpen = open?.questions ? undefined : open?.id; // the oldest request gets the keys
   const box = useRef<HTMLDivElement>(null);
@@ -131,6 +131,7 @@ export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask,
   }, [thread.id]);
   useLayoutEffect(() => {
     if (last?.role === "user") stick.current = true;
+    if (top && !n) return; // the checks are read from the top
     if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [thread.id, n, last?.content, last?.role, running]);
   // A message you send flies from the chat bar to its place.
@@ -203,9 +204,9 @@ export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask,
                 <CursorBot working={false} say="" />
               )}
             </div>
-            <h1>{hello && `${tr(hello)}, ${name}`}</h1>
+            <h1>{hello && [tr(hello), name].filter(Boolean).join(", ")}</h1>
             {thread.incognito && <p className="src">{tr("Private chat · no memory, deleted when closed")}</p>}
-            {mine.length === 1 && (
+            {mine.length === 1 && !top && (
               <div className="starts">
                 {starters(mine[0].job).map((key) => {
                   const s = tr(key);
@@ -219,6 +220,7 @@ export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask,
             )}
           </div>
         )}
+        {top}
         {thread.messages.map((m) => (
           <React.Fragment key={m.id}>
             {m.fail && <FailNotice m={m} fail={m.fail} fresh={!!heard.current} last={m === last && !running} pick={pick} onPick={onPick} onAgain={onAgain} onProviders={onProviders} />}
@@ -270,7 +272,7 @@ export function Sitters({ chat, bots, running, doing, asks, open, onOpen }: { ch
 
 type Ask = "rename" | "move" | "delete" | null;
 // Options of one chat: in the header, and behind the dots in a project.
-export function ChatMenu({ thread, projects, isCode, act, running, onGone, ...btn }: { thread: ChatThread; projects: PersonalProject[]; isCode?: boolean; act: Act; running: boolean; onGone: () => void; label: string; className: string; style?: React.CSSProperties; face: React.ReactNode }) {
+export function ChatMenu({ thread, projects, isCode, act, running, onGone, onDeleteBot, ...btn }: { onDeleteBot?: () => void; thread: ChatThread; projects: PersonalProject[]; isCode?: boolean; act: Act; running: boolean; onGone: () => void; label: string; className: string; style?: React.CSSProperties; face: React.ReactNode }) {
   const [ask, setAsk] = useState<Ask>(null);
   const [failed, setFailed] = useState("");
   const own = !isCode && !!thread.home && thread.id === homeId(thread.bots?.[0] ?? "");
@@ -293,6 +295,14 @@ export function ChatMenu({ thread, projects, isCode, act, running, onGone, ...bt
               <Item icon="edit" disabled={running || !countOf(thread)} onClick={() => (void quick({ action: "chat.fresh" }), close())}>
                 {tr("New topic")}
               </Item>
+              {own && onDeleteBot && (
+                <>
+                  <hr />
+                  <Item icon="trash" bad disabled={running} onClick={() => (close(), onDeleteBot())}>
+                    {tr("Delete bot")}
+                  </Item>
+                </>
+              )}
               {!own && (
                 <>
                   <Item icon="file" onClick={to("rename")}>

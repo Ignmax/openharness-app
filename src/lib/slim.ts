@@ -20,7 +20,7 @@ export function slimThread<T extends Thread>(t: T): T {
 // Copies: the state may be a cached object of the store.
 export function slimState(s: OpenMuseState): OpenMuseState {
   const { unmigrated: _old, ...rest } = s; // old data kept on disk, never shown
-  return { ...rest, threads: s.threads.map(slimThread) };
+  return { ...rest, threads: s.threads.map(slimThread), deletedBots: (s.deletedBots ?? []).map((x) => ({ ...x, threads: x.threads.map(slimThread) })) };
 }
 
 // New state from the server over what the screen has: loaded messages stay (also out of date ones, until they are

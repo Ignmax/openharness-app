@@ -11,11 +11,11 @@ type Tool = { threadId: string; toolName: string; input: Record<string, unknown>
 
 // What the engine reads back as the tool result when it gets no permission.
 const DENY_TEXT: Partial<Record<Status, string>> = {
-  denied: "de gebruiker heeft dit geweigerd. Probeer het niet opnieuw zonder het eerst te vragen.",
+  denied: "De gebruiker heeft dit geweigerd. Probeer het niet opnieuw zonder het eerst te vragen.",
   expired: "Geen akkoord: de vraag is vervallen (gestopt of niet op tijd beantwoord). Probeer het niet opnieuw.",
   blocked: "Geblokkeerd door OpenHarness: dit raakt een harde grens en kan nooit, ook niet met akkoord.",
 };
-const SKIPPED = "de gebruiker slaat deze vragen over. Ga verder met wat je weet en noem je aannames.";
+const SKIPPED = "De gebruiker slaat deze vragen over. Ga verder met wat je weet en noem je aannames.";
 
 const timeLabel = () => new Date().toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 

@@ -36,7 +36,7 @@ test("a look block stays hidden while it is still streaming", async () => {
 test("a private chat hands its earlier messages to a new process", async () => {
   const { replayText } = await import("../src/lib/claude-stream.ts");
   assert.equal(replayText([]), "");
-  assert.match(replayText([{ role: "user", content: "kleur groen" }, { role: "assistant", content: "ok" }]), /de gebruiker: kleur groen\nJij: ok/);
+  assert.match(replayText([{ role: "user", content: "kleur groen" }, { role: "assistant", content: "ok" }]), /Gebruiker: kleur groen\nJij: ok/);
 });
 
 test("deleting a private chat takes its cards, and a fresh start replays nothing older", async () => {

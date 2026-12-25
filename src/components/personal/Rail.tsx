@@ -10,7 +10,7 @@ import { tr } from "@/lib/i18n";
 import { BotPic } from "./BotPic";
 import type { PanelKind } from "./bot-panel";
 import type { Act } from "./Chat";
-import { Dialog, Icon, Item, Logo, Menu, ProjectIcon, Seg, Switch, connectorName, useOwnConnectors } from "./ui";
+import { Icon, Item, Logo, Menu, ProjectIcon, Seg, Switch, connectorName, useOwnConnectors } from "./ui";
 
 const Section = ({ title, extra, children }: { title: string; extra?: React.ReactNode; children: React.ReactNode }) => (
   <section className="sec">
@@ -82,11 +82,14 @@ function Remembers({ bot, onMemory }: { bot: Bot; onMemory?: (botId: string) => 
 // What the bot is: name, job, personality, rules and memory.
 function Brain({ bot, projects, act, onOpenProject, onMemory }: PartProps & { projects: PersonalProject[]; onOpenProject: (id: string) => void; onMemory?: (botId: string) => void }) {
   const save = (p: Partial<Bot>) => botSaves(() => act({ action: "bot.save", id: bot.id, ...p }));
+  const [nameErr, setNameErr] = useState("");
+  const rename = async (name: string) => setNameErr(name.trim() === bot.name ? "" : ((await save({ name })).error ?? ""));
   const linkedProjects = projects.filter((p) => !p.archived && !p.code && p.bots.includes(bot.id));
   return (
     <>
       <Section title={tr("Name")}>
-        <input className="in" style={{ width: "100%" }} aria-label={tr("Bot name")} defaultValue={bot.name} maxLength={20} onBlur={(e) => (e.target.value.trim() ? e.target.value !== bot.name && save({ name: e.target.value }) : (e.target.value = bot.name))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+        <input className="in" style={{ width: "100%" }} aria-label={tr("Bot name")} defaultValue={bot.name} maxLength={20} onBlur={(e) => (e.target.value.trim() ? void rename(e.target.value) : ((e.target.value = bot.name), setNameErr("")))} aria-invalid={!!nameErr} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+        {nameErr && <p className="err" role="alert">{nameErr}</p>}
       </Section>
       <Section title={tr("Job")}>
         <textarea className="in" rows={3} aria-label={tr("Job")} defaultValue={bot.job} maxLength={1000} onBlur={(e) => e.target.value !== bot.job && save({ job: e.target.value })} />
@@ -129,9 +132,8 @@ function Brain({ bot, projects, act, onOpenProject, onMemory }: PartProps & { pr
 }
 
 // How the bot looks and which apps it may use. Deleting it sits apart, at the very bottom.
-function Looks({ bot, all, act, working, onDeleted }: PartProps & { all: Bot[]; onDeleted: () => void }) {
+function Looks({ bot, act, working, onDelete }: PartProps & { onDelete: () => void }) {
   const [plan, setPlan] = useState(false);
-  const [del, setDel] = useState(false);
   const save = (p: Partial<Bot>) => botSaves(() => act({ action: "bot.save", id: bot.id, ...p }));
   const add = (l: ConnectorId[]) => save({ connectors: [...bot.connectors, ...l] });
   const sug = suggestConnectors(bot);
@@ -203,37 +205,20 @@ function Looks({ bot, all, act, working, onDeleted }: PartProps & { all: Bot[]; 
           )
         )}
       </Section>
-      {all.length > 1 && (
-        <section className="sec far">
-          <button type="button" className="row bad" style={{ marginLeft: -8 }} disabled={working} onClick={() => setDel(true)}>
-            <Icon n="trash" />
-            {tr("Delete bot")}
-          </button>
-        </section>
-      )}
-      {del && (
-        <Dialog
-          title={tr("Delete {name}?", { name: bot.name })}
-          ok={tr("Delete")}
-          bad
-          onClose={() => setDel(false)}
-          run={async () => {
-            const { error } = await act({ action: "bot.delete", id: bot.id });
-            if (!error) onDeleted();
-            return error ?? null;
-          }}
-        >
-          <p>{tr("Its chats are deleted too.")}</p>
-        </Dialog>
-      )}
+      <section className="sec far">
+        <button type="button" className="row bad" style={{ marginLeft: -8 }} disabled={working} onClick={onDelete}>
+          <Icon n="trash" />
+          {tr("Delete bot")}
+        </button>
+      </section>
     </>
   );
 }
 
-type RailProps = { kind: PanelKind; bots: Bot[]; bot: Bot; all: Bot[]; projects: PersonalProject[]; act: Act; working: boolean; onPick: (id: string) => void; onOpenProject: (id: string) => void; onMemory?: (botId: string) => void; onClose: () => void; onDeleted: () => void };
+type RailProps = { kind: PanelKind; bots: Bot[]; bot: Bot; projects: PersonalProject[]; act: Act; working: boolean; onPick: (id: string) => void; onOpenProject: (id: string) => void; onMemory?: (botId: string) => void; onClose: () => void; onDelete: () => void };
 
 // One of the two menus of a bot, beside the chat (see bot-panel.ts for which entry opens which).
-export function Rail({ kind, bots, bot, all, projects, act, working, onPick, onOpenProject, onMemory, onClose, onDeleted }: RailProps) {
+export function Rail({ kind, bots, bot, projects, act, working, onPick, onOpenProject, onMemory, onClose, onDelete }: RailProps) {
   const railRef = useRef<HTMLElement>(null);
   const opener = useRef<Element | null>(null);
   const onCloseRef = useRef(onClose);
@@ -270,7 +255,7 @@ export function Rail({ kind, bots, bot, all, projects, act, working, onPick, onO
         {kind === "brain" ? (
           <Brain bot={bot} projects={projects} act={act} working={working} onOpenProject={onOpenProject} onMemory={onMemory} />
         ) : (
-          <Looks bot={bot} all={all} act={act} working={working} onDeleted={onDeleted} />
+          <Looks bot={bot} act={act} working={working} onDelete={onDelete} />
         )}
       </div>
     </section>

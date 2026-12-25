@@ -1,5 +1,12 @@
 # What's new
 
+## 2026-12-25 (late)
+
+- A new install starts with a setup guide that checks your providers and connectors, also without any AI connected.
+- Delete any bot, with a confirmation; deleted bots and their chats can be restored.
+- A message sent without an AI stays in the chat, with a button to connect one; drafts survive a reload.
+- Fixes: profile settings layout, settings and memory reachable with no bots, unique bot names, no default user name.
+
 ## 2026-12-25 (night)
 
 - Website: the glossy bots from the app are back, and Enter plays the whole page by itself.

@@ -69,7 +69,7 @@ export const initLine = () =>
 export function replayText(messages: { role: string; content: string }[]): string {
   // Only since the last "fresh" note; cards and notes are not part of the talk.
   const since = messages.findLastIndex((m) => m.role === "system" && m.content) + 1;
-  const log = messages.slice(since).filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "de gebruiker" : "Jij"}: ${m.content}`).join("\n").slice(-8000);
+  const log = messages.slice(since).filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Gebruiker" : "Jij"}: ${m.content}`).join("\n").slice(-8000);
   return log && `Eerder in dit gesprek:\n${log}\n\nNieuw bericht:\n`;
 }
 export const userLine = (prompt: string) =>
@@ -98,14 +98,15 @@ export function splitMemory(block: string): { memory: string; hits: string } {
   return i < 0 ? { memory: block, hits: "" } : { memory: block.slice(0, i).trim(), hits: block.slice(i) };
 }
 
-// Explicit @Name mentions in the owner's message. Avoids matching emails like foo@moss.nl.
+// Explicit @Name mentions in the owner's message. Avoids matching emails like foo@moss.nl. The longest name wins, so
+// "@Pip Boy" is not also a mention of Pip.
 export function mentionedBots<T extends { name: string }>(text: string, bots: T[]): T[] {
-  return bots.filter((b) => {
-    const name = b.name.trim();
-    if (!name) return false;
-    const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?<![\\p{L}\\p{N}_.-])@${esc}(?=$|[\\s,!?:;)\\]"'’”]|\\.(?![\\p{L}\\p{N}]))`, "iu").test(text);
-  });
+  const key = (b: T) => b.name.trim().toLowerCase();
+  const names = bots.map(key).filter(Boolean).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!names.length) return [];
+  const at = new RegExp(`(?<![\\p{L}\\p{N}_.-])@(${names.join("|")})(?=$|[\\s,!?:;)\\]"'’”]|\\.(?![\\p{L}\\p{N}]))`, "giu");
+  const said = new Set([...text.matchAll(at)].map((m) => m[1].toLowerCase()));
+  return bots.filter((b) => said.has(key(b)));
 }
 
 // A bot may end its answer with one line ">> @Name: question" to ask another bot. One per turn: the answer to it

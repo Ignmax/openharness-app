@@ -2,7 +2,7 @@ import { changeCore, dropIndex, readCore } from "@/lib/memory";
 import { dropBefore } from "@/lib/projects/changes";
 import fs from "node:fs";
 import path from "node:path";
-import { DEFAULT_BOTS, DEFAULT_ME, ensureHomes } from "./personal";
+import { SETUP_BOT, DEFAULT_ME, ensureHomes } from "./personal";
 import { locale, mark, setLang } from "./i18n";
 import { DEFAULT_FAVORITES, parseFavorites, type EngineSettings } from "./models";
 import { migrateState, SCHEMA_VERSION } from "./projects/schema";
@@ -139,7 +139,8 @@ export function createInitialState(): OpenMuseState {
     ideas: [],
     documents: [],
     media: [],
-    bots: structuredClone(DEFAULT_BOTS),
+    bots: [structuredClone(SETUP_BOT)],
+    deletedBots: [],
     projects: [],
     me: { ...DEFAULT_ME },
     schemaVersion: SCHEMA_VERSION,

@@ -7,8 +7,9 @@ import { MAX_FREE_MODELS } from "@/lib/free-llm";
 import { fmtTokens, type HudStats } from "@/lib/hud";
 import { mix, paletteFor, type Palette, type PaletteId } from "@/lib/palettes";
 import { SHOP_COUNTRIES, SHOP_CURRENCIES } from "@/lib/shop";
-import { type Bot, type Me, type PersonalProject } from "@/lib/personal";
+import { type Bot, type DeletedBot, type Me, type PersonalProject } from "@/lib/personal";
 import type { ChatThread, RuntimeSettings } from "@/lib/types";
+import { DeletedBots } from "./BotBin";
 import { BotPic } from "./BotPic";
 import { ChatFace, type Act } from "./Chat";
 import { BACKDROPS } from "@/lib/backdrop";
@@ -27,7 +28,7 @@ const SECTIONS: [Section, IconName][] = [[mark("Profile"), "user"], [mark("Appea
 
 export const MePic = ({ me }: { me: Me }) => (
   <span className="me-pic" aria-hidden="true" style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>
-    {me.photo ? "" : me.name[0]?.toUpperCase()}
+    {me.photo ? "" : me.name[0]?.toUpperCase() ?? <Icon n="user" size={16} />}
   </span>
 );
 
@@ -68,11 +69,16 @@ interface ExtraSettings {
 }
 export interface SettingsProps {
   first: Section;
+  firstProvider?: Opened; // open this page of Providers at once
+  firstConnector?: string; // the same for Connectors
+  bin: DeletedBot[];
+  onDeleteBot: (b: Bot) => void;
+  onSetup: () => void;
   code?: boolean; // Code mode has no memory
   me: Me;
   bots: Bot[];
   projects: PersonalProject[];
-  onTasks: () => void;
+  onTasks?: () => void; // there is no Tasks screen without bots
   memory: string;
   act: Act;
   ui: UiPrefs;
@@ -99,7 +105,7 @@ export function SettingsLayer(p: SettingsProps) {
   const body = useRef<HTMLDivElement>(null);
   const sections = SECTIONS.filter(([n]) => !((p.code || !p.onMemory) && n === "Memory"));
   const [sec, setSec] = useState<Section>(p.code && p.first === "Memory" ? "Profile" : p.first);
-  const [path, setPath] = useState<Opened[]>([]); // what is open on the Providers page: the full list, a provider, or one after the other
+  const [path, setPath] = useState<Opened[]>(p.firstProvider ? [p.firstProvider] : []); // what is open on the Providers page: the full list, a provider, or one after the other
   const provider = path.at(-1) ?? null;
   const [back] = useState(() => document.activeElement as HTMLElement | null); // read before the dialog takes focus, also when effects run twice
   useEffect(() => {
@@ -177,11 +183,24 @@ export function SettingsLayer(p: SettingsProps) {
                       <button type="button" className="btn q" aria-label={tr("Edit {name}", { name: b.name })} onClick={() => close(() => p.onEditBot(b.id))}>
                         {tr("Edit")}
                       </button>
+                      <button type="button" className="ic s" aria-label={tr("Delete {name}", { name: b.name })} title={tr("Delete bot")} onClick={() => p.onDeleteBot(b)}>
+                        <Icon n="trash" size={16} />
+                      </button>
                     </Line>
                   ))}
                 </Group>
+                <DeletedBots bin={p.bin} act={p.act} />
+                <Group>
+                  <button type="button" className="set-r go" onClick={() => close(p.onSetup)}>
+                    <Icon n="spark" size={20} />
+                    <span className="g">
+                      <b>{tr("Help with setup")}</b>
+                    </span>
+                    <Icon n="right" size={16} />
+                  </button>
+                </Group>
                 <ServerSwitch {...p} field="keepAwake" name={tr("Keep this Mac awake while bots work")} />
-                <Approvals onTasks={() => close(p.onTasks)} />
+                <Approvals onTasks={p.onTasks && (() => close(p.onTasks))} />
                 <InstalledSkills />
               </>
             )}
@@ -277,8 +296,8 @@ function Language({ onSettings }: SettingsProps) {
   if (!onSettings) return null;
   return (
     <Group>
-      <Line name={tr("Language")}>
-        <select className="in" aria-label={tr("Language")} value={lang()} onChange={(e) => void onSettings({ language: e.target.value as Lang })}>
+      <Line name={tr("App language")}>
+        <select className="in" aria-label={tr("App language")} value={lang()} onChange={(e) => void onSettings({ language: e.target.value as Lang })}>
           {LANGS.map(([id, name]) => (
             <option key={id} value={id} lang={id}>
               {name}
@@ -321,7 +340,7 @@ function Profile(p: SettingsProps) {
   const save = (x: Partial<Me>) => act({ action: "me.save", ...x });
   const text = (k: "name" | "call", label: string) => (
     <Line name={label}>
-      <input className="in" aria-label={label} defaultValue={me[k]} maxLength={24} onBlur={(e) => (e.target.value.trim() ? e.target.value !== me[k] && save({ [k]: e.target.value }) : (e.target.value = me[k]))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+      <input className="in" aria-label={label} placeholder={k === "call" ? me.name || tr("Your name") : tr("Your name")} defaultValue={me[k]} maxLength={24} onBlur={(e) => (e.target.value.trim() ? e.target.value !== me[k] && save({ [k]: e.target.value }) : (e.target.value = me[k]))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
     </Line>
   );
   return (
@@ -372,8 +391,8 @@ function Profile(p: SettingsProps) {
         {text("call", tr("Bots call me"))}
       </Group>
       <Group title={tr("Answers")}>
-        <Line name={tr("Language")}>
-          <Seg label={tr("Language")} options={[["match", tr("Match me")], ["nl", tr("Dutch")], ["en", tr("English")]]} value={me.lang} onChange={(lang) => save({ lang })} />
+        <Line name={tr("Answer language")}>
+          <Seg label={tr("Answer language")} options={[["match", tr("Match me")], ["nl", tr("Dutch")], ["en", tr("English")]]} value={me.lang} onChange={(lang) => save({ lang })} />
         </Line>
         <Line name={tr("Length")}>
           <Seg label={tr("Length")} options={[["short", tr("Short")], ["normal", tr("Normal")], ["detailed", tr("Detailed")]]} value={me.length} onChange={(length) => save({ length })} />

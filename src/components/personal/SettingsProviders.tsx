@@ -14,7 +14,7 @@ import { connOf, providerAction, useProviders } from "./useProviders";
 const FOUND: Record<Found["state"], string> = { "signed-in": mark("Signed in"), installed: mark("Installed"), running: mark("Running") };
 const keysPage = (d: ProviderDetail) => PROVIDERS.find((p) => p.id === (d.id === "google" ? "gemini" : d.id))?.keys ?? d.doc;
 
-const RowSkeleton = ({ n, logo = true }: { n: number; logo?: boolean }) => (
+export const RowSkeleton = ({ n, logo = true }: { n: number; logo?: boolean }) => (
   <div role="status" aria-label={tr("Loading")}>
     {Array.from({ length: n }, (_, i) => (
       <div key={i} className="set-r">
@@ -24,9 +24,9 @@ const RowSkeleton = ({ n, logo = true }: { n: number; logo?: boolean }) => (
     ))}
   </div>
 );
-const Row = ({ id, name, sub, side, onClick }: { id: string; name: string; sub?: React.ReactNode; side?: React.ReactNode; onClick: () => void }) => (
+export const Row = ({ id, name, sub, side, onClick }: { id: string; name: string; sub?: React.ReactNode; side?: React.ReactNode; onClick: () => void }) => (
   <button type="button" className="set-r go" onClick={onClick}>
-    <ProviderLogo id={id} />
+    {id === ALL.id ? <Icon n="all" size={20} /> : <ProviderLogo id={id} />}
     <span className="g">
       <b>{name}</b>
       {sub && <small className="num">{sub}</small>}
@@ -41,7 +41,7 @@ const Find = ({ label, value, onChange, onDown }: { label: string; value: string
     <input value={value} placeholder={label} aria-label={label} autoComplete="off" spellCheck={false} onChange={(e) => onChange(e.target.value)} onKeyDown={onDown} />
   </div>
 );
-const State = ({ ok, children }: { ok: boolean | null; children: React.ReactNode }) => <span className={`stt${ok ? " on" : ok === false ? " bad" : ""}`}>{children}</span>;
+export const State = ({ ok, children }: { ok: boolean | null; children: React.ReactNode }) => <span className={`stt${ok ? " on" : ok === false ? " bad" : ""}`}>{children}</span>;
 
 export interface Opened {
   id: string;
@@ -49,11 +49,11 @@ export interface Opened {
 }
 export const ALL: Opened = { id: "all", name: mark("All providers") }; // the full list, a page of its own
 
-const stateOf = (c: Conn) => (c.ok === false ? (c.kind === "cli" ? tr("Not signed in") : tr("Needs attention")) : c.kind === "key" ? tr("Key ends in {end}", { end: c.hint }) : c.kind === "local" ? tr("On this Mac") : c.ok ? tr("Signed in") : tr("Not checked yet"));
+export const stateOf = (c: Conn) => (c.ok === false ? (c.kind === "cli" ? tr("Not signed in") : tr("Needs attention")) : c.kind === "key" ? tr("Key ends in {end}", { end: c.hint }) : c.kind === "local" ? tr("On this Mac") : c.ok ? tr("Signed in") : tr("Not checked yet"));
 // The account a new chat takes, only when there is a choice.
 const activeOf = (c: Conn | null) => (c && c.accounts.length > 1 ? named(c.accounts.find((a) => a.id === c.defaultAccount)?.name ?? "") : undefined);
 
-function FoundRow({ f, onOpen }: { f: Found; onOpen: (p: Opened) => void }) {
+export function FoundRow({ f, onOpen }: { f: Found; onOpen: (p: Opened) => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const use = async (id: string) => {

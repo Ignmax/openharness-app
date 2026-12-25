@@ -74,20 +74,42 @@ export interface Me {
   length: "short" | "normal" | "detailed";
   photo: string; // small data: image, or ""
 }
+// A deleted bot waits here with its own chats, until the owner puts it back or deletes it for good.
+export interface DeletedBot {
+  bot: Bot;
+  at: number;
+  threads: ChatThread[];
+  groups: string[]; // chats that went on without it
+  projects: string[];
+}
 export interface PersonalData {
   bots: Bot[];
+  deletedBots?: DeletedBot[];
   projects: PersonalProject[];
   me: Me;
   threads: ChatThread[];
 }
 
 export const PROJECT_ICONS = ["star", "book", "sun", "bolt", "heart", "home", "code", "globe", "cube", "flask", "music", "chat"];
-export const DEFAULT_ME: Me = { name: "de gebruiker", call: "de gebruiker", about: "", lang: "match", length: "short", photo: "" };
+export const DEFAULT_ME: Me = { name: "", call: "", about: "", lang: "match", length: "short", photo: "" };
 export const DEFAULT_BOTS: Bot[] = [
   { id: "moss", name: "Moss", shape: 0, color: 0, job: "Keeps track of my planning and reminds me of things.", connectors: ["calendar"] },
   { id: "pip", name: "Pip", shape: 1, color: 1, job: "Explains school work and quizzes me.", connectors: [] },
   { id: "otto", name: "Otto", shape: 2, color: 2, job: "Looks things up and compares.", connectors: [] },
 ];
+
+// The bot a new installation starts with. Its chat shows checks of the providers and connectors (Setup.tsx), so it helps before any AI is connected.
+export const SETUP_ID = "setup";
+export const SETUP_BOT: Bot = {
+  id: SETUP_ID,
+  name: "Guide",
+  shape: 1,
+  color: 0,
+  job: "Helps me set up this app: providers, connectors and my first bots.",
+  look: { style: "fur", shape: "hill", color: "green", color2: "yellow", eyes: "round", hands: true },
+  rules: "Never ask for a key, password or token, and never accept one in the chat: those only go in the fields of Settings, under Providers or Connectors. Do not guess what is connected: the checks at the top of this chat show it.",
+  connectors: [],
+};
 
 export const MAX_BOTS = 12;
 export const MAX_FILE_CHARS = 60_000;
@@ -173,7 +195,7 @@ export interface PromptInput {
   files?: { name: string; text: string }[];
 }
 export function buildPersonalPrompt(o: PromptInput): string {
-  const who = o.me.call || o.me.name;
+  const who = o.me.call || o.me.name || "de gebruiker";
   // One line, so the list of a group chat stays a list.
   const rules = (b?: Bot) => (b?.rules?.trim() ? ` Regels: ${b.rules.trim().replace(/\s*\n\s*/g, " ")}` : "");
   const tone = (b?: Bot) => `${TONES[b?.tone ?? "calm"].prompt}${b?.note?.trim() ? ` ${b.note.trim()}` : ""}${rules(b)}`;
@@ -262,7 +284,7 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
   const thread = () => need(d.threads.find((t) => t.id === a.id && isPersonal(t)), "chat");
   const bots = (v: unknown) => (Array.isArray(v) ? d.bots.filter((b) => v.includes(b.id)).map((b) => b.id) : undefined);
   const botPatch = (): Partial<Bot> => ({
-    name: str(a.name, 20)?.replace(/[@:\n]/g, "") || undefined,
+    name: newName(),
     shape: int(a.shape, 3),
     color: int(a.color, 6),
     job: str(a.job, 1000),
@@ -273,6 +295,20 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     tone: typeof a.tone === "string" && Object.hasOwn(TONES, a.tone) ? (a.tone as Tone) : undefined,
     connectors: Array.isArray(a.connectors) ? ([...CONNECTOR_IDS, ...(o.custom ?? [])].filter((c) => (a.connectors as unknown[]).includes(c)) as ConnectorId[]) : undefined,
   });
+  // Two bots with one name cannot be told apart by @name, so a name is used once. An old double name may stay.
+  const taken = (name: string) => d.bots.some((b) => b.id !== a.id && b.name.trim().toLowerCase() === name.toLowerCase());
+  function newName() {
+    const name = str(a.name, 20)?.replace(/[@:\n]/g, "").trim();
+    if (!name || d.bots.find((b) => b.id === a.id)?.name === name) return undefined;
+    if (taken(name)) throw new ActionError(tr("There is already a bot called {name}.", { name }));
+    return name;
+  }
+  // For a bot that must get in anyway (put back, or without a name of its own): a number behind it.
+  function freeName(name: string) {
+    let free = name;
+    for (let n = 2; taken(free); n++) free = `${name.slice(0, 19 - String(n).length)} ${n}`;
+    return free;
+  }
   // Same check as the pick of a chat: an unknown value is refused, never guessed.
   function botPick(): ModelPick | undefined {
     const p = (a.pick ?? {}) as Record<string, unknown>;
@@ -302,10 +338,28 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     if (mode) t.mode = mode;
   };
 
+  function restoreBot(id: string): string {
+    const back = need(d.deletedBots?.find((x) => x.bot.id === id), "bot");
+    if (id !== SETUP_ID && d.bots.length >= MAX_BOTS) throw new ActionError(tr("You can have at most {n} bots.", { n: MAX_BOTS }));
+    d.deletedBots = d.deletedBots!.filter((x) => x !== back);
+    // A server that was removed in the meantime does not come back with the bot.
+    back.bot.connectors = back.bot.connectors.filter((c) => [...CONNECTOR_IDS, ...(o.custom ?? [])].includes(c));
+    back.bot.name = freeName(back.bot.name);
+    for (const t of back.threads) if (t.id === homeId(id)) t.title = back.bot.name;
+    d.bots.push(back.bot);
+    d.threads.push(...back.threads.filter((t) => !d.threads.some((x) => x.id === t.id)));
+    // A group whose last bot was deleted later waits in the bin with that one.
+    for (const t of [...d.threads, ...d.deletedBots.flatMap((x) => x.threads)]) if (back.groups.includes(t.id) && t.bots && !t.bots.includes(id)) t.bots.push(id);
+    for (const t of back.threads) t.bots = t.bots?.filter((x) => d.bots.some((b) => b.id === x));
+    for (const p of d.projects) if (back.projects.includes(p.id) && !p.bots.includes(id)) p.bots.push(id);
+    ensureHomes(d);
+    return homeId(id);
+  }
+
   switch (a.action) {
     case "bot.create": {
       if (d.bots.length >= MAX_BOTS) throw new ActionError(tr("You can have at most {n} bots.", { n: MAX_BOTS }));
-      const b: Bot = { id: `b${o.id}`, name: mark("New bot"), shape: d.bots.length % 3, color: d.bots.length % 6, job: "", connectors: [] };
+      const b: Bot = { id: `b${o.id}`, name: freeName(mark("New bot")), shape: d.bots.length % 3, color: d.bots.length % 6, job: "", connectors: [] };
       assign(b, botPatch());
       d.bots.push(b);
       ensureHomes(d);
@@ -320,17 +374,34 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     }
     case "bot.delete": {
       const b = bot();
-      if (d.bots.length === 1) throw new ActionError(tr("Keep at least one bot."));
       d.bots = d.bots.filter((x) => x !== b);
-      sweepGone(d, (t) => !!t.bots?.length && t.bots.every((x) => x === b.id)); // their cards go with them
+      sweepGone(d, (t) => !!t.bots?.length && t.bots.every((x) => x === b.id)); // private chats never wait in the bin
+      const kept: DeletedBot = { bot: b, at: o.now, threads: [], groups: [], projects: d.projects.filter((p) => p.bots.includes(b.id)).map((p) => p.id) };
+      (d.deletedBots ??= []).unshift(kept);
       for (const p of d.projects) p.bots = p.bots.filter((x) => x !== b.id);
       // Its own chats go too; a group goes on with the others.
       d.threads = d.threads.filter((t) => {
         if (!t.bots?.includes(b.id)) return true;
+        if (t.bots.every((x) => x === b.id)) return void kept.threads.push(t);
         t.bots = t.bots.filter((x) => x !== b.id);
-        return t.bots.length > 0;
+        kept.groups.push(t.id);
+        return true;
       });
       return b.id;
+    }
+    case "bot.restore":
+      return restoreBot(String(a.id));
+    case "bot.purge": {
+      const gone = need(d.deletedBots?.find((x) => x.bot.id === a.id), "bot");
+      d.deletedBots = d.deletedBots!.filter((x) => x !== gone);
+      return gone.bot.id;
+    }
+    case "bot.setup": {
+      if (d.bots.some((b) => b.id === SETUP_ID)) return homeId(SETUP_ID);
+      if (d.deletedBots?.some((x) => x.bot.id === SETUP_ID)) return restoreBot(SETUP_ID);
+      d.bots.push({ ...structuredClone(SETUP_BOT), name: freeName(SETUP_BOT.name) }); // also with MAX_BOTS bots: help must always open
+      ensureHomes(d);
+      return homeId(SETUP_ID);
     }
     case "chat.create": {
       const ids = need(bots(a.bots)?.length ? bots(a.bots) : undefined, "bot");
@@ -368,7 +439,7 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     case "chat.delete": {
       if (!d.threads.some((x) => x.id === a.id)) return String(a.id); // already gone: a private chat is wiped from two places
       const t = thread();
-      if (t.home && t.bots?.length === 1) throw new ActionError(tr("This chat belongs to the bot."));
+      if (t.id === homeId(t.bots?.[0] ?? "")) throw new ActionError(tr("This chat belongs to the bot."));
       // Its approval cards show what was asked, so they go with a private chat.
       if (t.incognito) sweepPrivate(d as unknown as Parameters<typeof sweepPrivate>[0], t.id);
       d.threads = d.threads.filter((x) => x !== t);
@@ -391,6 +462,7 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
       d.projects = d.projects.filter((x) => x !== p);
       sweepGone(d, (t) => t.projectId === p.id);
       d.threads = d.threads.filter((t) => t.projectId !== p.id);
+      for (const x of d.deletedBots ?? []) x.threads = x.threads.filter((t) => t.projectId !== p.id);
       return p.id;
     }
     case "project.addFile": {

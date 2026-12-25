@@ -1,7 +1,7 @@
 import type { Question } from "./questions";
 import type { Effort, ModelId, Pick } from "./models";
 import type { PermissionMode } from "./permission-modes";
-import type { Bot, Me, PersonalProject } from "./personal";
+import type { Bot, Me, PersonalProject, DeletedBot } from "./personal";
 
 export type AppMode = "personal" | "build";
 
@@ -202,6 +202,7 @@ export interface OpenMuseState {
   documents: DocumentItem[];
   media: MediaAssetItem[];
   bots: Bot[];
+  deletedBots: DeletedBot[];
   projects: PersonalProject[];
   me: Me;
   schemaVersion: number;

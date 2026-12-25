@@ -2,6 +2,7 @@
 
 import { awakeCommand } from "./PhoneSettings";
 import React, { useEffect, useRef, useState } from "react";
+import { readDraft, saveDraft } from "./drafts";
 import { fmtTokens, type HudStats } from "@/lib/hud";
 import type { Question } from "@/lib/questions";
 import { tr } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export { LIMITS, contextOf, tone };
 export interface ComposerProps {
   seed?: { text: string }; // text to put in the box, added after what is already typed
   onSeeded?: () => void;
+  draft?: string; // what is typed is kept under this name; left out (a private chat): nowhere
   placeholder: string;
   running: boolean;
   onSend: (text: string) => void;
@@ -93,8 +95,20 @@ export function Composer(p: ComposerProps) {
   );
 }
 
-function Bar({ placeholder, running, onSend, onStop, onType, model, limit, onLimit, stats, onFresh, lead, seed, onSeeded }: ComposerProps) {
+function Bar({ placeholder, running, onSend, onStop, onType, model, limit, onLimit, stats, onFresh, lead, seed, onSeeded, draft }: ComposerProps) {
   const [text, setText] = useState("");
+  const typed = useRef(false); // before that, "" only means that the draft is not read yet
+  const kept = useRef(draft);
+  useEffect(() => {
+    if (kept.current && kept.current !== draft) saveDraft(kept.current, ""); // this text went private
+    kept.current = draft;
+    const old = readDraft(draft);
+    if (old) setText((t) => t || old);
+  }, [draft]);
+  useEffect(() => {
+    typed.current ||= !!text;
+    if (typed.current) saveDraft(draft, text);
+  }, [draft, text]);
   const area = useRef<HTMLTextAreaElement>(null);
   const seeded = useRef<{ text: string }>(undefined);
   useEffect(() => {

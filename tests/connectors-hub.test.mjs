@@ -107,6 +107,7 @@ const get = async () => (await (await api.GET()).json()).connectors;
 const one = async (id) => (await get()).find((c) => c.id === id);
 const log_ = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : []);
 const starts = () => log_().filter((l) => l.argv.includes("--permission-prompts"));
+updateState((s) => void s.bots.push({ id: "second", name: "Second", shape: 0, color: 0, job: "", connectors: [] })); // a new installation has one bot
 const bot = loadState().bots[0].id;
 const link = (connectors) => post(personalApi, { action: "bot.save", id: bot, connectors });
 let n = 0;

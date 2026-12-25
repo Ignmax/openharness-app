@@ -17,6 +17,7 @@ import type { Limits } from "@/lib/claude-stream";
 import { MAIN_ACCOUNT, type EngineSettings } from "@/lib/models";
 import { macFeel } from "@/lib/mac-feel";
 import { mark, lang, setLang, tr } from "@/lib/i18n";
+import { saveDraft } from "./personal/drafts";
 import { PersonalApp, type ShellMode } from "./personal/PersonalApp";
 
 interface OpenHarnessAppProps {
@@ -234,9 +235,8 @@ export function OpenHarnessApp({ initialState, initialWorkspace }: OpenHarnessAp
         if (!d) return;
         setEngineOk(d.loggedIn === true);
         setFreeOn(d.freeModels === true);
-        if (!d.loggedIn) {
-          setEngineNotice(mark("Claude is not logged in. Open Terminal, type claude and then /login. Then reload this page."));
-        } else if (d.expiresAt && new Date(d.expiresAt).getTime() - Date.now() < 24 * 60 * 60 * 1000) {
+        // Not logged in needs no notice: the setup chat, Providers and the answer in the chat say so.
+        if (d.loggedIn && d.expiresAt && new Date(d.expiresAt).getTime() - Date.now() < 24 * 60 * 60 * 1000) {
           setEngineNotice(mark("Your Claude login expires within a day. Log in again in Terminal with claude and /login."));
         }
       })
@@ -656,7 +656,7 @@ export function OpenHarnessApp({ initialState, initialWorkspace }: OpenHarnessAp
       {needsReload && (
         <div
           role="alert"
-          className="oh2-vars fixed top-3 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
+          className="oh2-vars fixed top-16 left-1/2 z-[60] flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
         >
           {tr("The server restarted. Reload the page.")}
           <button
@@ -671,7 +671,7 @@ export function OpenHarnessApp({ initialState, initialWorkspace }: OpenHarnessAp
       {engineNotice && !needsReload && (
         <div
           role="status"
-          className="oh2-vars fixed top-3 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
+          className="oh2-vars fixed top-16 left-1/2 z-[60] flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
         >
           {tr(engineNotice)}
           <button
@@ -712,6 +712,7 @@ export function OpenHarnessApp({ initialState, initialWorkspace }: OpenHarnessAp
           const saving = handlePersonal(a);
           savingRef.current = saving;
           const r = await saving;
+          if (!r.error && a.action === "chat.delete") saveDraft(String(a.id), "");
           if (!r.error && (a.action === "chat.fresh" || a.action === "chat.delete"))
             setHudStats((prev) => {
               const { [String(a.id)]: _gone, ...next } = prev;

@@ -12,11 +12,14 @@ import { modeOf } from "@/lib/permission-modes";
 import { AwakePill } from "./PhoneSettings";
 import { autoNext } from "@/lib/auto-route";
 import { AUTO, MAIN_ACCOUNT, parseApiModel, type EngineSettings } from "@/lib/models";
-import { homeId, inMode, ideaTarget, looseChats, isPersonal, mustStayOnClaude, pickOf, readFacts, startBot, threadConnectors } from "@/lib/personal";
+import { SETUP_ID, homeId, inMode, ideaTarget, looseChats, isPersonal, mustStayOnClaude, pickOf, readFacts, startBot, threadConnectors, type Bot } from "@/lib/personal";
 import { countOf } from "@/lib/slim";
 import type { FileChange } from "@/lib/projects/changes";
 import { providerOf } from "@/lib/providers";
 import type { IdeaItem, OpenMuseState, RuntimeSettings } from "@/lib/types";
+import { DeleteBot, NoBots } from "./BotBin";
+import { Setup } from "./Setup";
+import type { Opened } from "./SettingsProviders";
 import { openPanel, type Entry, type Panel } from "./bot-panel";
 import { BotPic, type Waits } from "./BotPic";
 import { ChatFace, ChatLog, ChatMenu, Sitters, botsOf, type Act, Dots } from "./Chat";
@@ -96,7 +99,75 @@ export interface PersonalAppProps {
 
 const Waiting = (p: { for: Waits }) => <span className={`st ${p.for}`}>{p.for === "question" ? tr("Question") : tr("Needs OK")}</span>;
 
-export function PersonalApp(p: PersonalAppProps) {
+// Without any bot there is no chat to show, so that is a screen of its own.
+export const PersonalApp = (p: PersonalAppProps) => (p.state.bots.length ? <WithBots {...p} /> : <WithoutBots {...p} />);
+
+// Memory (on its own address) and Settings stay within reach.
+function WithoutBots(p: PersonalAppProps) {
+  const { state, act } = p;
+  const [ui, setUi] = useUiPrefs();
+  const [settings, setSettings] = useState<Section | null>(null);
+  const [memory, setMemory] = useState(false);
+  useEffect(() => {
+    const read = () => setMemory(location.pathname === "/memory");
+    read();
+    addEventListener("popstate", read);
+    return () => removeEventListener("popstate", read);
+  }, []);
+  const show = (on: boolean) => {
+    if ((location.pathname === "/memory") !== on) history.pushState(null, "", on ? "/memory" : "/");
+    setSettings(null);
+    setMemory(on);
+  };
+  const projects = state.projects.filter((x) => !x.code);
+  return (
+    <div className="oh2 oh2-vars">
+      {memory ? (
+        <main className="alone">
+          <Memory memory={p.memory} bots={[]} projects={projects} paused={!!(state.settings as EngineSettings).memoryPaused} onPause={(memoryPaused) => p.onSettings({ memoryPaused } as Parameters<typeof p.onSettings>[0])} onBack={() => show(false)} onChange={() => void p.onRefresh()} act={act} />
+        </main>
+      ) : (
+        <NoBots bin={state.deletedBots} act={act}>
+          <button type="button" className="btn q" onClick={() => show(true)}>
+            {tr("Memory")}
+          </button>
+          <button type="button" className="btn q" onClick={() => setSettings("Profile")}>
+            {tr("Settings")}
+          </button>
+        </NoBots>
+      )}
+      {settings && (
+        <SettingsLayer
+          first={settings}
+          bin={state.deletedBots}
+          onDeleteBot={() => {}}
+          onSetup={() => void act({ action: "bot.setup" })}
+          me={state.me}
+          settings={state.settings}
+          onSettings={p.onSettings}
+          bots={[]}
+          projects={projects}
+          onMemory={() => show(true)}
+          memory={p.memory}
+          act={act}
+          ui={ui}
+          setUi={setUi}
+          engineOk={p.engineOk}
+          limits={p.limits}
+          threads={state.threads.filter(isPersonal)}
+          stats={p.hudStats}
+          limit={p.limit}
+          freeModels={p.freeOn ? p.freeModels : null}
+          onSaveFreeModels={p.onSaveFreeModels}
+          onEditBot={() => {}}
+          onClose={() => setSettings(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function WithBots(p: PersonalAppProps) {
   const { state, act, onCodeFolder, runningIds } = p;
   const { bots, projects, me } = state;
   const [ui, setUi] = useUiPrefs();
@@ -126,6 +197,9 @@ export function PersonalApp(p: PersonalAppProps) {
   const [changesLoading, setChangesLoading] = useState(false);
   const [changesError, setChangesError] = useState("");
   const [settings, setSettings] = useState<Section | null>(null);
+  const [first, setFirst] = useState<{ provider?: Opened; connector?: string }>({}); // the page Settings opens on
+  const [setupErr, setSetupErr] = useState("");
+  const [dropBot, setDropBot] = useState<Bot | null>(null); // asked before it is deleted
   const [navOpen, setNavOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false); // ⌘B on a wide window
   useEffect(() => setNavHidden(localStorage.getItem(NAV_STORAGE) === "hidden"), []);
@@ -178,7 +252,7 @@ export function PersonalApp(p: PersonalAppProps) {
       if (does) return void (e.preventDefault(), e.repeat || document.querySelector("[role=dialog]") || keysRef.current[does]()); // not behind the search window
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
       if (e.key === "k") (e.preventDefault(), setSearch((s) => !s));
-      if (e.key === ",") (e.preventDefault(), setSettings("Appearance"));
+      if (e.key === ",") (e.preventDefault(), setFirst({}), setSettings("Appearance"));
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -220,8 +294,9 @@ export function PersonalApp(p: PersonalAppProps) {
       setRail((r) => (r && t?.bots?.length ? (t.bots.includes(r.bot) ? r : { ...r, bot: t.bots[0] }) : r));
     }
   };
-  const openSettings = (s: Section) => {
+  const openSettings = (s: Section, page: typeof first = {}) => {
     setNavOpen(false);
+    setFirst(page);
     setSettings(s);
   };
   // Memory has its own address, so the back of the window works too. Leaving it lands where the owner was.
@@ -404,6 +479,7 @@ export function PersonalApp(p: PersonalAppProps) {
     <Composer
       {...bar}
       placeholder={placeholder}
+      draft={priv && !projectId ? undefined : `new:${projectId ?? ""}`}
       running={false}
       onSend={(t) => startIn(projectId, t)}
       seed={seed && seed.id === projectId ? seed : undefined}
@@ -438,6 +514,13 @@ export function PersonalApp(p: PersonalAppProps) {
       setRail(openPanel(null, "new-bot", id.slice("bot-".length)));
     }
     return error ?? null;
+  };
+  const openSetup = async () => {
+    const { id, error } = await act({ action: "bot.setup" });
+    if (!id) return setSetupErr(error ?? tr("Saving failed."));
+    go({ v: "chat", id });
+    // With messages the chat opens at its end; the checks are at the top.
+    setTimeout(() => document.querySelector(".oh2 .setup")?.scrollIntoView({ block: "start" }), 80);
   };
   const ideaText = (i: IdeaItem) => `${i.title}\n\n${i.description}`;
   const newChat = () => {
@@ -597,6 +680,9 @@ export function PersonalApp(p: PersonalAppProps) {
                         </Item>
                       ))}
                       <hr />
+                      <Item icon="spark" onClick={() => (close(), void openSetup())}>
+                        {tr("Help with setup")}
+                      </Item>
                       <Item icon="user" disabled={bots.length < 2} onClick={() => (setForm("group"), close())}>
                         {tr("New group")}
                       </Item>
@@ -645,7 +731,7 @@ export function PersonalApp(p: PersonalAppProps) {
             <div className="foot">
               <button type="button" className="me-btn" aria-label={tr("Settings")} onClick={() => openSettings("Profile")}>
                 <MePic me={me} />
-                <span className="t">{me.name}</span>
+                <span className="t">{me.name || tr("Settings")}</span>
               </button>
               <Menu
                 className="ic"
@@ -738,6 +824,7 @@ export function PersonalApp(p: PersonalAppProps) {
                     isCode={inCode}
                     act={act}
                     running={running}
+                    onDeleteBot={mine[0] && (() => setDropBot(mine[0]))}
                     onGone={() => (inProject ? go({ v: "project", id: inProject.id }) : inCode ? go({ v: "projects" }) : home())}
                     label={tr("{name}, chat options", { name: named(thread.title) })}
                     className="pill dots"
@@ -772,6 +859,7 @@ export function PersonalApp(p: PersonalAppProps) {
             {thread && (
               <>
                 <ChatLog
+                  top={thread.id === homeId(SETUP_ID) ? <Setup bots={bots} onProvider={(provider) => openSettings("Providers", { provider })} onConnector={(connector) => openSettings("Connectors", { connector })} onNewBot={() => setFresh({})} /> : undefined}
                   name={me.call || me.name}
                   onStarter={(text) => setStart({ id: thread.id, text })}
                   thread={thread}
@@ -797,6 +885,7 @@ export function PersonalApp(p: PersonalAppProps) {
                   )}
                   <Composer
                     key={thread.id}
+                    draft={thread.incognito ? undefined : thread.id}
                     {...bar}
                     placeholder={inCode ? tr("Ask Orchestrator in {name}", { name: inProject?.name ?? "Code" }) : tr("Message {name}", { name: thread.home ? named(thread.title) : mine.map((b) => b.name).reduce((a, b) => (a ? tr("{a} and {b}", { a, b }) : b), "") })}
                     running={running}
@@ -901,7 +990,6 @@ export function PersonalApp(p: PersonalAppProps) {
               kind={rail.kind}
               bots={mine}
               bot={railBot}
-              all={bots}
               projects={projects}
               act={act}
               working={running && !asks}
@@ -909,7 +997,7 @@ export function PersonalApp(p: PersonalAppProps) {
               onMemory={solo ? undefined : (id) => openMemory(`bot:${id}`)} // a window with one chat has no other screens
               onOpenProject={(id) => go({ v: "project", id })}
               onClose={() => setRail(null)}
-              onDeleted={() => (setRail(null), home())}
+              onDelete={() => setDropBot(railBot)}
             />
           )}
           {showChanges && thread && (
@@ -930,6 +1018,11 @@ export function PersonalApp(p: PersonalAppProps) {
         {settings && (
           <SettingsLayer
             first={settings}
+            firstProvider={first.provider}
+            firstConnector={first.connector}
+            bin={state.deletedBots}
+            onDeleteBot={setDropBot}
+            onSetup={() => void openSetup()}
             me={me}
             code={inCode}
             settings={state.settings}
@@ -956,6 +1049,12 @@ export function PersonalApp(p: PersonalAppProps) {
             }}
             onClose={() => setSettings(null)}
           />
+        )}
+        {dropBot && <DeleteBot bot={dropBot} threads={state.threads} act={act} onClose={() => setDropBot(null)} onDeleted={() => setRail(null)} />}
+        {setupErr && (
+          <Dialog title={tr("Saving failed")} onClose={() => setSetupErr("")}>
+            <p className="err" role="alert">{setupErr}</p>
+          </Dialog>
         )}
         {form === "project" && <ProjectForm code={inCode} act={act} onClose={() => setForm(null)} onDone={(id) => go({ v: "project", id })} />}
         {fresh && (
@@ -1019,7 +1118,7 @@ export function PersonalApp(p: PersonalAppProps) {
       {appNotice && (
         <div
           role="status"
-          className="oh2-vars fixed top-3 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
+          className="oh2-vars fixed top-16 left-1/2 z-[60] flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--pop)] py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_var(--shadow-color)]"
         >
           <span>{appNotice.text}</span>
           <button

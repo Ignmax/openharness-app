@@ -15,14 +15,15 @@ export interface FailActions {
   onAgain: (answerId: string) => Promise<string | null>;
   onProviders: () => void;
 }
-const PASSES: ProviderFailure["code"][] = ["limit", "rate", "unreachable", "search"]; // over by itself, or nothing is broken: a warning, not an error
+const PASSES: ProviderFailure["code"][] = ["limit", "rate", "unreachable", "search", "none"]; // over by itself, or nothing is broken: a warning, not an error
 
 // An answer that failed: why, which account it was, and the ways on. Nothing switches without a click.
 export function FailNotice({ m, fail, fresh, last, pick, onPick, onAgain, onProviders }: { m: ChatMessage; fail: ProviderFailure; fresh: boolean; last: boolean } & FailActions) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const conn = connOf(useProviders(last), fail.provider);
-  const others = fail.code === "search" ? [] : switchTo(pick, fail, conn); // no other account of it can search either
+  const none = fail.code === "none"; // no AI at all: there is no other model or account to offer
+  const others = none || fail.code === "search" ? [] : switchTo(pick, fail, conn); // no other account of it can search either
   // What was known about the accounts may be from before this failure.
   useEffect(() => {
     if (fresh) void loadProviders();
@@ -39,9 +40,14 @@ export function FailNotice({ m, fail, fresh, last, pick, onPick, onAgain, onProv
       <Icon n="warn" size={18} />
       <div>
         <p>{m.content}</p>
-        <small>{[fail.providerName, fail.accountName].filter(Boolean).join(" · ")}</small>
+        {!none && <small>{[fail.providerName, fail.accountName].filter(Boolean).join(" · ")}</small>}
         {last && (
           <div className="ask-f">
+            {none && (
+              <button type="button" className="b p" onClick={onProviders}>
+                {tr("Connect an AI")}
+              </button>
+            )}
             {others.length > 3 ? (
               <Menu
                 className="b"
@@ -68,7 +74,7 @@ export function FailNotice({ m, fail, fresh, last, pick, onPick, onAgain, onProv
                 </button>
               ))
             )}
-            {!others.length && (
+            {!none && !others.length && (
               <button type="button" className="b" disabled={busy} onClick={() => document.querySelector<HTMLElement>(".oh2 .f .mp-c")?.click()}>
                 {tr("Choose another model")}
               </button>
@@ -76,9 +82,11 @@ export function FailNotice({ m, fail, fresh, last, pick, onPick, onAgain, onProv
             <button type="button" className="b" disabled={busy} onClick={() => void again()}>
               {tr("Try again")}
             </button>
-            <button type="button" className="b" onClick={onProviders}>
-              {tr("Open providers")}
-            </button>
+            {!none && (
+              <button type="button" className="b" onClick={onProviders}>
+                {tr("Open providers")}
+              </button>
+            )}
           </div>
         )}
         {err && <p className="err" role="alert">{err}</p>}

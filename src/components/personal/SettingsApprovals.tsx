@@ -9,7 +9,7 @@ const RULES: [string, string[]][] = [
   [mark("Never, not even with your OK"), [mark(".env files, keys and passwords"), mark("Keychain and .ssh"), mark("Your diary and client list"), "Webmax", mark("Controlling your screen")]],
 ];
 
-export function Approvals({ onTasks }: { onTasks: () => void }) {
+export function Approvals({ onTasks }: { onTasks?: () => void }) {
   const [tasks, setTasks] = useState<{ on: number; all: number } | null>(null);
   useEffect(() => {
     fetch("/api/tasks")
@@ -21,9 +21,11 @@ export function Approvals({ onTasks }: { onTasks: () => void }) {
     <>
       <Group>
         <Line name={tr("Scheduled tasks")} sub={tasks ? (tasks.all ? tr("{n} of {total} on", { n: tasks.on, total: tasks.all }) : tr("None yet")) : " "}>
-          <button type="button" className="btn q" aria-label={tr("Open scheduled tasks")} onClick={onTasks}>
-            {tr("Open")}
-          </button>
+          {onTasks && (
+            <button type="button" className="btn q" aria-label={tr("Open scheduled tasks")} onClick={onTasks}>
+              {tr("Open")}
+            </button>
+          )}
         </Line>
       </Group>
       <details className="adv">

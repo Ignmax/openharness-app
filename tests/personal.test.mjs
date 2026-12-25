@@ -35,7 +35,9 @@ test("deleting a bot keeps groups and projects working", () => {
   assert.deepEqual(d.projects.find((x) => x.id === p).bots, []);
   assert.ok(!d.threads.some((t) => t.id === "bot-pip"));
   act({ action: "bot.delete", id: "otto" });
-  assert.throws(() => act({ action: "bot.delete", id: "moss" }), /at least one/);
+  act({ action: "chat.delete", id: g }); // was a group: with one bot left it can still go
+  act({ action: "bot.delete", id: "moss" });
+  assert.deepEqual(d.bots, []);
 });
 
 test("project chats, files and delete", () => {

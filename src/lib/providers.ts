@@ -82,7 +82,7 @@ export interface Found {
 
 // Saved with an answer that failed, so the buttons to switch are still there after a reload.
 export interface ProviderFailure {
-  code: "auth" | "credit" | "limit" | "rate" | "gone" | "version" | "unreachable" | "search"; // search: this model cannot search the web here
+  code: "auth" | "credit" | "limit" | "rate" | "gone" | "version" | "unreachable" | "search" | "none"; // none: no AI is connected at all; search: this model cannot search the web here
   provider: string; // "claude", a catalogue id or a CLI id
   providerName: string;
   account: string;

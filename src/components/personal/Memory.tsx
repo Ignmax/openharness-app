@@ -164,7 +164,7 @@ export function Memory({ memory, bots, projects, first = "", paused, onPause, on
         )}
         {stored && total === 0 && err !== "load" && (
           <div className="mem-none">
-            <BotPic bot={bots[0]} size={120} state="asleep" />
+            {bots[0] && <BotPic bot={bots[0]} size={120} state="asleep" />}
             <p>{tr("What you tell your bots to remember stays here, so you never say it twice.")}</p>
             {add}
           </div>
