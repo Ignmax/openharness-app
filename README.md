@@ -1,26 +1,32 @@
-<img src="assets/logo-1024.png" width="64" height="64" alt="OpenHarness">
+<img src="assets/logo-1024.png" width="64" height="64" alt="">
 
 # OpenHarness
 
-> **Status: early UI prototype, running fully locally.**
->
-> This is a local fork of [OpenMuse](https://github.com/nickvasilescu/openmuse) by Nick Vasilescu (MIT License, see [`LICENSE-openmuse.txt`](LICENSE-openmuse.txt)). It keeps the companion UI shell and removes all paid/cloud integrations, so it needs no API keys. A local engine is planned for a later step; until then chat replies with a fixed placeholder.
->
-> *Independent open-source project. Not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.*
+A personal chatbot that runs on your Mac. For everyday things: figuring something out, planning your week, finding a file. Not for coding.
 
----
+**[Look at the website](https://mb-openharness.web.app)** · [What's new](CHANGELOG.md)
 
-## What it is
+> Still in development. There is no ready-made download: you build it yourself.
 
-A dark-mode Next.js 15 / React 19 / Tailwind CSS v4 frontend shell for a personal AI companion workspace, with a small local server.
+## What it does
 
-- **Screens:** Chat with side chats and inline Approval Cards, Feed, Ideas, Goals, Library (spaces, documents, media), Spaces, Cmd+K search, inspector drawer (tasks, approvals history, identity, SOUL/MEMORY/HEARTBEAT editors), Settings (scheduled tasks and workspace files).
-- **Persistence:** local JSON file (`data/openmuse-state.json`) and local Markdown files (`data/workspace/*.md`).
-- **Not included:** any model, cloud service, voice or shader. Feed generation returns "no local engine yet".
+- **Bots:** make your own bots, each with a look, a tone and its own apps.
+- **Your computer:** a bot can find and read files for you.
+- **Projects:** keep chats and files together, including PDF and Word.
+- **Tasks:** let a bot do something at a set time.
+- **Memory:** see what your bots remember, and let them forget it.
+- **Private chat:** a chat without memory that is deleted when you close it.
+- **Connections:** choose for each bot which connected apps it may use.
+- **iPhone:** open the same chats in your phone's browser, through Tailscale. Off by default.
+- **Languages:** English, Dutch, German, French and Spanish.
 
-## Local setup
+## What you need
 
-Requirements: Node.js `>=22.22.3`, pnpm `>=9`.
+- A Mac
+- Node.js 22.22.3 or newer, with pnpm 9 or newer
+- Your own account with an AI provider. By default OpenHarness uses the `claude` command line tool with your Claude subscription.
+
+## Start
 
 ```bash
 pnpm install
@@ -28,29 +34,24 @@ pnpm build
 pnpm start      # http://127.0.0.1:3000
 ```
 
-`pnpm dev` runs the dev server. `pnpm test` runs the security tests.
+`pnpm dev` starts the development server and `pnpm test` runs the tests.
 
-On first run, clean starter Markdown files are copied from `data/workspace.example/` into `data/workspace/`.
+`pnpm app` builds the Mac app and puts it in `/Applications`, replacing the version that is there. This also needs Rust.
 
-### SOUL.md opschonen (Kompas)
+## Privacy and safety
 
-Jouw eigen `data/workspace/SOUL.md` wordt nooit overschreven door een update. Wil je hem opschonen:
+- Chats, notes and settings are stored on your Mac, in `data/`. Your questions do go to the AI provider you choose.
+- The server only listens on `127.0.0.1`. Phone access is a separate switch, and each phone is paired with a code.
+- The default mode is Bypass: a bot works on its own, and asks before it pays, deletes or sends something. You can pick a stricter mode for each chat.
 
-1. Maak eerst een back-up: `cp data/workspace/SOUL.md ~/Documents/_backups/agent-app/SOUL-$(date +%Y%m%d).md`
-2. Vergelijk met het schone voorbeeld: `diff data/workspace/SOUL.md data/workspace.example/SOUL.md`
-3. Pas daarna alleen de regels aan die je kwijt wilt, in Kompas via Identiteit → Ziel, of in je editor.
+Read [SECURITY.md](SECURITY.md) before you open it up beyond your own Mac.
 
-Sneltoetsen: `⌘K` zoeken, `⌘,` instellingen, `⌘G` terug naar de hoofdchat (alleen als je niet in een tekstveld typt), `Escape` sluit een venster of de zijbalk rechts.
+## Built with
 
-## Security model
-
-- **Localhost-only by default:** `pnpm dev`, `pnpm start`, and `scripts/keepalive-server.sh` bind to `127.0.0.1:3000`.
-- **CSRF and DNS-rebinding protection:** [`src/middleware.ts`](src/middleware.ts) validates `Host`, blocks `Sec-Fetch-Site: cross-site` and cross-origin mutations, and requires `application/json`.
-- **Fail-closed remote auth:** non-localhost hosts are blocked unless `OPENMUSE_ALLOWED_HOSTS` and a strong `OPENMUSE_API_TOKEN` are set (see `.env.example`).
-- **Local data hygiene:** `.env.local`, `data/openmuse-state.json` and `data/workspace/*.md` are gitignored and written with `0600` permissions.
-
-See [`SECURITY.md`](SECURITY.md) and [`ASSETS_PROVENANCE.md`](ASSETS_PROVENANCE.md) before hosting or redistributing.
+Next.js 15, React 19, Tailwind CSS 4 and Tauri 2.
 
 ## License
 
-All rights reserved (c) 2026 Ignmax, see [LICENSE](LICENSE). Parts from OpenMuse remain MIT (c) 2026 Nick Vasilescu, see [LICENSE-openmuse.txt](LICENSE-openmuse.txt).
+All rights reserved (c) 2026 Ignmax, see [LICENSE](LICENSE). You may look at the code, but not use or copy it without permission.
+
+OpenHarness is based on [OpenMuse](https://github.com/nickvasilescu/openmuse) by Nick Vasilescu. Those parts remain MIT, see [LICENSE-openmuse.txt](LICENSE-openmuse.txt). Other borrowed work is listed in [ASSETS_PROVENANCE.md](ASSETS_PROVENANCE.md). Not affiliated with Meta.
