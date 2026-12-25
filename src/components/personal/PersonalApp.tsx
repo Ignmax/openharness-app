@@ -8,6 +8,8 @@ import { fmtTokens, pct, type HudStats } from "@/lib/hud";
 import { ChangesPanel } from "../code/ChangesPanel";
 import { CursorBot } from "../code/CursorBot";
 import { applyAppChange, takeAppActions } from "@/lib/app-actions";
+import { modeOf } from "@/lib/permission-modes";
+import { AwakePill } from "./PhoneSettings";
 import { autoNext } from "@/lib/auto-route";
 import { AUTO, MAIN_ACCOUNT, parseApiModel, type EngineSettings } from "@/lib/models";
 import { homeId, inMode, ideaTarget, looseChats, isPersonal, mustStayOnClaude, pickOf, readFacts, startBot, threadConnectors } from "@/lib/personal";
@@ -133,7 +135,7 @@ export function PersonalApp(p: PersonalAppProps) {
   const [fresh, setFresh] = useState<Partial<BotPreset> | null>(null); // a new bot that is not made yet
   const [asking, setAsking] = useState<IdeaItem | null>(null); // an idea that still needs a project
   const [search, setSearch] = useState(false);
-  const [draftModel, setDraftModel] = useState<{ pick?: PickerProps["pick"]; mode: PickerProps["mode"] }>({ mode: "supervised" }); // for the next chat in a project
+  const [draftModel, setDraftModel] = useState<{ pick?: PickerProps["pick"]; mode: PickerProps["mode"] }>({ mode: "bypass" }); // for the next chat in a project
   const [draftBot, setDraftBot] = useState<string | null>(null);
   const loaded = useRef(false);
   const keysRef = useRef({} as Record<Shortcut, () => void>); // the newest functions, for the one key listener
@@ -361,7 +363,7 @@ export function PersonalApp(p: PersonalAppProps) {
   useEffect(() => {
     setDraftBot(null);
     setPriv(false);
-    setDraftModel({ mode: "supervised" });
+    setDraftModel({ mode: "bypass" });
   }, [at.v, project?.id]);
   const draft = startBot(bots, project, draftBot);
   const startIn = async (projectId: string | undefined, text: string) => {
@@ -743,6 +745,7 @@ export function PersonalApp(p: PersonalAppProps) {
                     face={<Dots />}
                   />
                   <div className="hd-r">
+                  <AwakePill style={GLASS} />
                   {facts !== null && (
                     <button type="button" className="pill sm" style={GLASS} aria-label={tr("Memory, {n} remembered", { n: facts })} title={tr("Memory")} onClick={() => openMemory(mine.length === 1 ? `bot:${mine[0].id}` : "")}>
                       <Icon n="read" size={15} />
@@ -805,7 +808,7 @@ export function PersonalApp(p: PersonalAppProps) {
                     model={{
                       ...favorites,
                       pick: picked,
-                      mode: thread.mode ?? "supervised",
+                      mode: modeOf(thread),
                       freeModels: free,
                       claudeOnly: stay,
                       auto: nextFor(threadConnectors(thread, bots), thread.claudeSessionId ? thread.route : undefined),

@@ -206,7 +206,7 @@ export function ModelPicker(p: PickerProps) {
           {next && <span className="mp-x">{modelLabel(next.model)}</span>}
           {effort && <span className="mp-x">{effort}</span>}
           <Icon n="down" size={12} />
-          {p.mode === "fullAccess" && <span className="mp-w"><Icon n="open" size={15} /></span>}
+          {(p.mode === "fullAccess" || p.mode === "bypass") && <span className="mp-w"><Icon n="open" size={15} /></span>}
         </>
       }
     >

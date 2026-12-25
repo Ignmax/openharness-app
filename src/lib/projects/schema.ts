@@ -1,6 +1,6 @@
 import type { PersonalProject } from "../personal";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface Migrated {
   [key: string]: unknown;
@@ -45,6 +45,15 @@ export function migrateState(raw: unknown): Migrated {
     out.threads = out.threads.map((t) => {
       if (!isObject(t) || !isObject(t.pick) || t.pick.model !== "auto" || t.pick.effort !== "auto" || !Array.isArray(t.bots) || t.bots.length !== 1 || !picks.has(t.bots[0])) return t;
       const { pick: _, ...rest } = t;
+      return rest;
+    });
+  }
+
+  // Version 3: Bypass is the default, also for chats that exist. Task chats keep what they had.
+  if (!(typeof version === "number" && version >= 3) && Array.isArray(out.threads)) {
+    out.threads = out.threads.map((t) => {
+      if (!isObject(t) || t.task || t.mode === undefined) return t;
+      const { mode: _, ...rest } = t;
       return rest;
     });
   }

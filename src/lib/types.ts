@@ -89,7 +89,7 @@ export interface ChatThread {
   claudeAccount?: string; // the Claude login that session belongs to; left out = main
   route?: ThreadRoute;
   pick?: Pick; // model and effort the owner set for this chat; left out = Auto
-  mode?: PermissionMode; // left out = supervised
+  mode?: PermissionMode; // left out = bypass, or supervised for a task (modeOf)
   // Personal (src/lib/personal.ts): who answers here, and the project it belongs to.
   bots?: string[];
   projectId?: string;

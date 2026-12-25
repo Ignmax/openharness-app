@@ -138,11 +138,52 @@ function holdsData(dir: string, root: string): boolean {
   return data.startsWith(lower(dir)) && !lower(root).startsWith(data) && fs.existsSync(DATA_DIR);
 }
 
+// Bypass, outside the folder of the chat: dot files and Library hold keys and what runs later.
+const HIDDEN = /(^|\/)(\.(?!\.?(\/|$))|Library(\/|$))/i;
+const READER = /^(ls|cat|head|tail|wc|grep|diff|pwd|date|cd|echo)$/;
+// Built-in connectors: reading and making something of your own. Anything that reaches someone else or removes is not here.
+const HARMLESS = /^mcp__claude_ai_\w+?__(get|list|search|read|find|suggest|query|fetch|view|download|create[-_](event|file|draft|design|folder|label))([-_]|$)/;
+const REACHES = /send|share|invite|reply|publish|delete|trash|remove|clear|pay|order|buy|checkout|post|respond/i;
+const OTHERS = /attendee|recipient|guest|share|invite|permission|^(to|cc|bcc)$/i;
+
+// What still asks in Bypass: money, deleting, sending, and whatever cannot be read through (scripts, unknown tools).
+function bypassRuns(o: { toolName: string; input: Record<string, unknown>; cwd: string }, root: string): boolean {
+  const { toolName, input, cwd } = o;
+  // A folder that holds OpenHarness, or lies in it, gets no shortcut: the code of the app is not changed unasked.
+  const app = within(process.cwd(), root) !== null || within(root, process.cwd()) !== null;
+  if (EDITS.has(toolName)) {
+    const own = app ? null : insideFolder(input, root, cwd);
+    if (own) return !RUNS_LATER.test(own);
+    const file = insideFolder(input, "/", cwd);
+    // Never the code of OpenHarness itself from a chat: it holds the guard.
+    return !!file && !RUNS_LATER.test(file) && !HIDDEN.test(file) && within(String(input.file_path ?? input.notebook_path), process.cwd(), cwd) === null;
+  }
+  if (READS.has(toolName)) {
+    if (readsOwnData(toolName, input, cwd, root)) return false;
+    if (insideFolder(input, root, cwd)) return true;
+    const file = insideFolder(input, "/", cwd);
+    return toolName !== "Grep" && !!file && !HIDDEN.test(file); // Grep reads every file below, also private ones
+  }
+  if (toolName === "Bash") {
+    const cmd = typeof input.command === "string" ? input.command.trim().replace(/^rtk /, "") : "";
+    if (!app && plainCommand(cmd, root, cwd)) return true;
+    const reads = shellCommands(cmd, "~").every((all) => {
+      const [name, ...args] = all[0] === "rtk" ? all.slice(1) : all;
+      return READER.test(name) && !args.some((a) => HIDDEN.test(a) || (name === "grep" && /^-[A-Za-z]*r/.test(a)));
+    });
+    return reads && plainCommand(cmd, "/", cwd);
+  }
+  if (toolName === "WebSearch" || toolName === "WebFetch" || toolName.startsWith("mcp__context7__")) return true;
+  const action = toolName.split("__").slice(2).join("__");
+  return HARMLESS.test(toolName) && !REACHES.test(action) && !(action.startsWith("create") && Object.keys(input).some((k) => OTHERS.test(k)));
+}
+
 export function decide(o: { mode: PermissionMode; toolName: string; input: Record<string, unknown>; cwd: string; root?: string; rule: Rule }): Rule {
   const root = o.root ?? o.cwd;
   if (hardBlockReason(o.toolName, o.input, o.cwd)) return "card"; // approvals.ask shows it as blocked, with the reason
   if (o.rule !== "card") return o.rule;
   if (o.mode === "supervised") return "card";
+  if (o.mode === "bypass") return bypassRuns(o, root) ? "allow" : "card";
   if (EDITS.has(o.toolName)) {
     const file = insideFolder(o.input, root, o.cwd);
     return file && !RUNS_LATER.test(file) ? "allow" : "card";

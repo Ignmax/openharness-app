@@ -1,5 +1,6 @@
 "use client";
 
+import { awakeCommand } from "./PhoneSettings";
 import React, { useEffect, useRef, useState } from "react";
 import { fmtTokens, type HudStats } from "@/lib/hud";
 import type { Question } from "@/lib/questions";
@@ -113,7 +114,7 @@ function Bar({ placeholder, running, onSend, onStop, onType, model, limit, onLim
     const t = text.trim();
     if (!t) return;
     setText("");
-    onSend(t);
+    if (!awakeCommand(t)) onSend(t);
   };
   const { size, used } = contextOf(stats, limit);
   return (

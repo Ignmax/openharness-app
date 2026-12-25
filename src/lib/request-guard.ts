@@ -15,6 +15,23 @@ export interface GuardInput {
   contentType: string | null;
   cookieToken: string | null;
   headerToken: string | null;
+  forwardedFor?: string | null;
+  forwardedProto?: string | null;
+  phoneCookie?: string | null;
+}
+
+/** The one host a phone may use (Tailscale Serve), and how to tell that it is the paired phone. */
+export interface Phone {
+  host: string;
+  paired: (token: string) => boolean;
+}
+
+const LOCAL_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+// Serve hands the request over from this Mac itself, so only the forwarded headers show that it came from elsewhere.
+function proxied(input: GuardInput): boolean {
+  if ((input.forwardedProto ?? "").toLowerCase().includes("https")) return true;
+  return (input.forwardedFor ?? "").split(",").some((a) => a.trim() !== "" && !LOCAL_ADDRESSES.has(a.trim()));
 }
 
 export type GuardResult =
@@ -55,16 +72,54 @@ function fail(status: number, error: string): GuardResult {
   return { ok: false, status, error };
 }
 
+// Only JSON from the page itself may change something. No Origin (curl, scripts, old clients) is refused.
+function mutationProblem(input: GuardInput, allowedHosts: Set<string>): GuardResult | null {
+  if (!input.origin) return fail(403, "Origin header required.");
+  let originUrl: URL;
+  try {
+    originUrl = new URL(input.origin);
+  } catch {
+    return fail(403, "Malformed Origin header.");
+  }
+  const hostWithPort = (input.hostHeader || "").trim().toLowerCase();
+  if (!allowedHosts.has(extractHost(originUrl.host)) || originUrl.host.toLowerCase() !== hostWithPort) {
+    return fail(403, "Cross-origin mutation request blocked.");
+  }
+  const ct = (input.contentType || "").toLowerCase();
+  if (ct && !ct.includes("application/json")) return fail(415, "Content-Type must be application/json.");
+  return null;
+}
+
+// The phone has its own cookie and never gets the session of the Mac, also not on a page visit.
+function phoneRequest(input: GuardInput, phone: Phone): GuardResult {
+  if ((input.secFetchSite || "").toLowerCase() === "cross-site") return fail(403, "Cross-site requests are blocked.");
+  const method = input.method.toUpperCase();
+  const pairing = method === "POST" && input.pathname === "/api/phone/pair";
+  const open = pairing || (method === "GET" && input.pathname === "/pair");
+  if (!open && !(input.phoneCookie && phone.paired(input.phoneCookie))) return fail(401, "This phone is not paired.");
+  if (MUTATING_METHODS.has(method)) {
+    const problem = mutationProblem(input, new Set([phone.host]));
+    if (problem) return problem;
+    // Keys, logins, connectors and phone access itself are changed on the Mac only.
+    if (!pairing && /^\/api\/(phone|providers|connectors)(\/|$)/.test(input.pathname)) return fail(403, "Only on the Mac.");
+  }
+  return { ok: true, issueCookie: false };
+}
+
 export function guardRequest(
   input: GuardInput,
   sessionToken: string,
   allowedHosts: Set<string>,
-  envTokenConfigured: boolean
+  envTokenConfigured: boolean,
+  phone?: Phone
 ): GuardResult {
   // 1. DNS-rebinding defense: only known Host headers, on every route (pages too).
   const host = extractHost(input.hostHeader);
+  if (phone && host === phone.host) return phoneRequest(input, phone);
   if (!host || !allowedHosts.has(host)) return fail(403, "Forbidden host header.");
   const isLoopback = LOOPBACK_HOSTS.has(host);
+  // A caller from elsewhere that names this Mac "127.0.0.1" must not get what a local browser gets.
+  if (isLoopback && proxied(input)) return fail(403, "Forbidden host header.");
   if (!isLoopback && !envTokenConfigured) {
     return fail(403, "Non-localhost access requires OPENMUSE_API_TOKEN to be configured on the server.");
   }
@@ -89,21 +144,10 @@ export function guardRequest(
 
   if (!authed) return fail(401, "Unauthorized.");
 
-  // 4. Mutations must carry a matching Origin. No Origin (curl, scripts, old clients) is refused.
+  // 4. Mutations must carry a matching Origin.
   if (MUTATING_METHODS.has(method)) {
-    if (!input.origin) return fail(403, "Origin header required.");
-    let originUrl: URL;
-    try {
-      originUrl = new URL(input.origin);
-    } catch {
-      return fail(403, "Malformed Origin header.");
-    }
-    const hostWithPort = (input.hostHeader || "").trim().toLowerCase();
-    if (!allowedHosts.has(extractHost(originUrl.host)) || originUrl.host.toLowerCase() !== hostWithPort) {
-      return fail(403, "Cross-origin mutation request blocked.");
-    }
-    const ct = (input.contentType || "").toLowerCase();
-    if (ct && !ct.includes("application/json")) return fail(415, "Content-Type must be application/json.");
+    const problem = mutationProblem(input, allowedHosts);
+    if (problem) return problem;
   }
 
   return { ok: true, issueCookie: false };

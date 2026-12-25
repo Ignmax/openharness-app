@@ -20,7 +20,7 @@ import { scrubKey } from "@/lib/provider-keys";
 import { claudeAnswerer, failure, hasOtherAccount, mayUseExternalProvider, noteAccountError, noteAccountOk, resolveAnswerer } from "@/lib/provider-service";
 import { computeCostUsd, providerUsage } from "@/lib/provider-usage";
 import { MAIN_ACCOUNT, type EngineSettings } from "@/lib/models";
-import { toMode } from "@/lib/permission-modes";
+import { modeOf } from "@/lib/permission-modes";
 import { decide } from "@/lib/permissions";
 import { keepBefore } from "@/lib/projects/changes";
 import { pickOf } from "@/lib/personal";
@@ -429,7 +429,9 @@ export async function POST(req: Request) {
             const problem = p.shop ? shopProblem(req.toolName, req.input, loadState().me.name) : null;
             if (problem) return Promise.resolve({ allow: false, message: problem });
             const now = loadState().threads.find((t) => t.id === threadId); // a mode changed halfway counts at once
-            const rule = decide({ mode: toMode(now?.mode), ...req, rule: p.toolRule(req.toolName) });
+            const mode = modeOf(now);
+            // While shopping every page still asks first.
+            const rule = decide({ mode: p.shop && mode === "bypass" ? "fullAccess" : mode, ...req, rule: p.toolRule(req.toolName) });
             // Accept edits and Auto show no card, so what the file was is kept here, before the edit.
             const edited = /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(req.toolName) ? (req.input.file_path ?? req.input.notebook_path) : null;
             if (typeof edited === "string" && rule !== "deny" && now?.codeSince && !now.incognito) keepBefore(threadId, path.resolve(req.cwd, edited));

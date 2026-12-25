@@ -34,7 +34,7 @@ require("readline").createInterface({ input: process.stdin }).on("line", (line) 
   if (m.type === "control_response") return done("card answered");
   if (m.type !== "user") return;
   const text = m.message.content.split("\\n").at(-1);
-  if (text.includes("card")) return out({ type: "control_request", request_id: "p", request: { subtype: "can_use_tool", tool_name: "Bash", tool_use_id: "t1", input: { command: "touch x" } } });
+  if (text.includes("card")) return out({ type: "control_request", request_id: "p", request: { subtype: "can_use_tool", tool_name: "Bash", tool_use_id: "t1", input: { command: "rm x" } } });
   if (!text.includes("slow")) return done("answer to " + text);
   out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: "half " } } });
   const wait = setInterval(() => fs.existsSync(${JSON.stringify(go)}) && (clearInterval(wait), done("half whole")), 20);

@@ -121,7 +121,7 @@ export function createInitialState(): OpenMuseState {
       freeModels: [],
       favoriteModels: DEFAULT_FAVORITES,
       // EngineSettings; listed here so loading keeps them.
-      ...({ autoSwitch: true, keepAwake: false, memoryPaused: false, language: "en", shopCountry: "", shopCurrency: "" } satisfies Required<EngineSettings>),
+      ...({ autoSwitch: true, keepAwake: false, stayAwake: false, memoryPaused: false, language: "en", shopCountry: "", shopCurrency: "" } satisfies Required<EngineSettings>),
     },
     threads: [
       {

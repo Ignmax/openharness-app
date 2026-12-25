@@ -3,6 +3,8 @@ import fs from "node:fs";
 import { extractText } from "@/lib/extract";
 import { stopWarm } from "@/lib/claude";
 import { customIds } from "@/lib/connectors";
+import { loadPhone } from "@/lib/phone";
+import { extractHost } from "@/lib/request-guard";
 import { listRuns } from "@/lib/run-live";
 import { addBotFact, memoryRemove } from "@/lib/memory";
 import { ActionError, addFact, applyPersonal } from "@/lib/personal";
@@ -35,6 +37,9 @@ export async function POST(req: Request) {
   loadState(); // sets the language before the first tr()
   try {
     const a = (await req.json()) as Record<string, unknown>;
+    // Which apps a bot may use is chosen on the Mac only, like the connectors themselves.
+    const phone = loadPhone().host;
+    if (phone && "connectors" in a && extractHost(req.headers.get("host")) === phone) return NextResponse.json({ error: "Only on the Mac." }, { status: 403 });
     if (!a || typeof a !== "object" || Array.isArray(a)) throw new ActionError(tr("Invalid request body."));
     if (a.action === "memory.add" || a.action === "memory.remove") {
       const fact = typeof a.fact === "string" ? a.fact : "";

@@ -19,6 +19,9 @@ export async function register() {
     void Promise.all([import("@/lib/store"), import("@/lib/personal")])
       .then(([{ updateState }, { sweepPrivate }]) => updateState(sweepPrivate))
       .catch((err) => console.warn("[openharness] Could not remove private chats:", err));
+    void import("@/lib/awake")
+      .then(({ syncAwake }) => syncAwake())
+      .catch((err) => console.warn("[openharness] Could not keep the Mac awake:", err));
     // Daily and weekly tasks that the owner switched on; without this they wait until the Tasks screen is opened.
     void import("@/lib/run-once")
       .then(({ startTaskRunner }) => startTaskRunner())

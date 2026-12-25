@@ -24,3 +24,6 @@ export function keepAwake(): () => void {
     state.child = null;
   };
 }
+
+/** Whether the Mac is really being kept awake now. */
+export const isAwake = () => state.child !== null;

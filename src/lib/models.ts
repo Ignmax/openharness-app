@@ -73,6 +73,7 @@ export function modelLabel(model: string): string {
 export interface EngineSettings {
   autoSwitch?: boolean; // default on: a cheaper model when the plan is almost used up
   keepAwake?: boolean; // default off: no sleep while a bot works
+  stayAwake?: boolean; // the owner's own switch: no sleep while OpenHarness is open. Phone access switches it on too.
   memoryPaused?: boolean; // default off: bots read and save no memory
   language?: Lang; // of the interface; the bots follow "Answers" in the profile
   shopCountry?: string; // for shopping answers; empty = the region of this Mac

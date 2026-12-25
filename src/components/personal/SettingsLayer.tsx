@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { Limits } from "@/lib/claude-stream";
+import { PhoneSettings } from "./PhoneSettings";
 import { MAX_FREE_MODELS } from "@/lib/free-llm";
 import { fmtTokens, type HudStats } from "@/lib/hud";
 import { mix, paletteFor, type Palette, type PaletteId } from "@/lib/palettes";
@@ -21,8 +22,8 @@ import { Connectors } from "./SettingsConnectors";
 import { ALL, ProviderUsageBlocks, Providers, type Opened } from "./SettingsProviders";
 import { COLORS, Group, Icon, Line, Meter, ProviderLogo, Seg, Switch, arrowKeys, connectorName, useOwnConnectors, type IconName, named } from "./ui";
 
-export type Section = "Profile" | "Appearance" | "Bots" | "Providers" | "Usage" | "Connectors" | "Memory";
-const SECTIONS: [Section, IconName][] = [[mark("Profile"), "user"], [mark("Appearance"), "eye"], [mark("Bots"), "bot"], [mark("Providers"), "spark"], [mark("Usage"), "usage"], [mark("Connectors"), "plug"], [mark("Memory"), "read"]];
+export type Section = "Profile" | "Appearance" | "Bots" | "Providers" | "Usage" | "Connectors" | "Phone" | "Memory";
+const SECTIONS: [Section, IconName][] = [[mark("Profile"), "user"], [mark("Appearance"), "eye"], [mark("Bots"), "bot"], [mark("Providers"), "spark"], [mark("Usage"), "usage"], [mark("Connectors"), "plug"], [mark("Phone"), "phone"], [mark("Memory"), "read"]];
 
 export const MePic = ({ me }: { me: Me }) => (
   <span className="me-pic" aria-hidden="true" style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>
@@ -192,6 +193,7 @@ export function SettingsLayer(p: SettingsProps) {
             )}
             {sec === "Usage" && <Usage {...p} />}
             {sec === "Connectors" && <Connectors {...p} />}
+            {sec === "Phone" && <PhoneSettings />}
           </div>
         </div>
       </div>

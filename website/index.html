@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-en="OpenHarness, a chatbot of your own">OpenHarness, een chatbot die van jou is</title>
+<meta name="description" content="Je eigen persoonlijke chatbot voor dagelijks gebruik en hulp op je Mac. Ook op je iPhone." data-en-content="Your own personal chatbot for everyday things and help on your Mac. On your iPhone too.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="find" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></symbol>
+<symbol id="idea" viewBox="0 0 24 24"><path d="M9.500 20h5M9 16.500c0-2-3-3.200-3-7a6 6 0 0 1 12 0c0 3.800-3 5-3 7z"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9.500 12.500h5.500M9.500 16h3.500"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5.500M6 11l6-6 6 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h11"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 7.500h9M18 7.500h2M4 16.500h2M11 16.500h9"/><circle cx="15.500" cy="7.500" r="2.500"/><circle cx="8.500" cy="16.500" r="2.500"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3.500 6h6l2 2.500h9V19h-17z"/></symbol>
+<symbol id="keep" viewBox="0 0 24 24"><path d="M6.500 3.500h11v17L12 16l-5.500 4.500zM9.500 8h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.500l3.500 2"/></symbol>
+<symbol id="door" viewBox="0 0 24 24"><path d="M6 20.500v-17h12v17M3.500 20.500h17M14.500 12v1"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 0 1-11 0zM12 17v4"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main" data-en="Skip to content">Naar de inhoud</a>
+
+<header class="nav wrap">
+  <a class="brand" href="#main"><img src="assets/logo.png" width="32" height="32" alt="">OpenHarness</a>
+  <div class="lang" role="group" aria-label="Taal" data-en-label="Language">
+    <button type="button" data-lang="nl" aria-pressed="true" aria-label="Nederlands">NL</button>
+    <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+  <a class="gh" href="https://github.com/Ignmax/openharness-app">GitHub</a>
+</header>
+
+<main id="main">
+<section class="hero wrap">
+  <div class="hero-t">
+    <h1 data-en="A chatbot of your own.">Een chatbot die van jou is.</h1>
+    <p class="lead" data-en="For everyday things: figuring something out, planning your week, finding a file on your computer. On your Mac, and on your iPhone.">Voor gewone dingen: iets uitzoeken, je week plannen, een bestand op je computer terugvinden. Op je Mac, en op je iPhone.</p>
+    <a class="btn" href="https://github.com/Ignmax/openharness-app" data-en="View on GitHub">Bekijk op GitHub</a>
+  </div>
+  <div class="hero-b">
+    <div class="perch">
+      <span class="bot live" data-self aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <a class="bar" href="#scherm"><span data-en="What's for dinner tonight?">Wat eten we vanavond?</span><b aria-hidden="true"><svg><use href="#up"/></svg></b></a>
+      <img class="paw" data-paw src="assets/hand-bean.webp" width="100" height="100" alt=""><img class="paw r" data-paw src="assets/hand-bean.webp" width="100" height="100" alt="">
+    </div>
+    <fieldset class="picker">
+      <legend data-en="Choose your bot">Kies je bot</legend>
+      <div>
+        <label><input type="radio" name="bot" value="bean" checked aria-label="Blauw" data-en-label="Blue"><span class="bot" style="--f:50%"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="cat" aria-label="Oranje, met kattenoren" data-en-label="Orange, with cat ears"><span class="bot" style="--f:54%"><img src="assets/cat.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="dog" aria-label="Groen, met ronde oren" data-en-label="Green, with round ears"><span class="bot" style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="block" aria-label="Roze, met voetjes" data-en-label="Pink, with feet"><span class="bot" style="--f:47%"><img src="assets/block.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="ghost" aria-label="Paars spookje" data-en-label="Purple ghost"><span class="bot" style="--f:44%"><img src="assets/ghost.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="fluff" aria-label="Geel pluisbolletje" data-en-label="Yellow ball of fluff"><span class="bot" style="--f:48%"><img src="assets/fluff.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<section class="story" id="scherm" aria-labelledby="story-h">
+ <h2 id="story-h" class="sr" data-en="How it works">Zo werkt het</h2>
+ <div class="wrap story-g">
+  <div class="steps">
+    <article data-s="1">
+      <h3 data-en="Just ask.">Vraag het gewoon.</h3>
+      <p data-en="You type the way you talk. Your bot answers, and remembers what is useful for next time.">Je typt zoals je praat. Je bot geeft antwoord, en onthoudt wat handig is voor de volgende keer.</p>
+    </article>
+    <article data-s="2">
+      <h3 data-en="It helps on your computer.">Hij helpt op je computer.</h3>
+      <p data-en="Lost that one PDF? Your bot looks through your folders and tells you what it says.">Die ene pdf kwijt? Je bot zoekt in je mappen en vertelt je meteen wat erin staat.</p>
+    </article>
+    <article data-s="3">
+      <h3 data-en="Deleting? You decide.">Verwijderen? Dat beslis jij.</h3>
+      <p data-en="If your bot wants to delete or send something, you get a card first. Nothing happens until you allow it.">Wil je bot iets verwijderen of versturen, dan krijg je eerst een kaart. Zonder jouw akkoord gebeurt er niets.</p>
+    </article>
+    <article data-s="4">
+      <h3 data-en="Carry on with your iPhone.">Verder op je iPhone.</h3>
+      <p data-en="In the shop and forgot the list? The same bot and the same chats open in your phone's browser, as long as your Mac is awake.">In de winkel en het lijstje vergeten? Dezelfde bot en dezelfde chats open je in de browser van je telefoon, zolang je Mac wakker is.</p>
+    </article>
+  </div>
+
+  <div class="stage" data-step="1" role="img" aria-label="Voorbeeld van het scherm van OpenHarness: links de bots en chats, rechts een gesprek met je bot, en daarna hetzelfde gesprek op een iPhone." data-en-label="Example of the OpenHarness screen: bots and chats on the left, a conversation with your bot on the right, and then the same conversation on an iPhone.">
+   <div class="win" aria-hidden="true">
+    <div class="side">
+      <div class="lights"><i></i><i></i><i></i></div>
+      <div class="row"><svg><use href="#find"/></svg><span data-en="Search">Zoeken</span></div>
+      <div class="row"><svg><use href="#idea"/></svg><span data-en="Ideas">Ideeën</span></div>
+      <div class="row"><svg><use href="#ok"/></svg><span data-en="Tasks">Taken</span></div>
+      <div class="row"><svg><use href="#note"/></svg><span data-en="Notes">Notities</span></div>
+      <div class="lab">Bots<svg><use href="#plus"/></svg></div>
+      <div class="row on"><span class="bot" data-self><img src="assets/bean.webp" alt=""><i></i><i></i></span><span>Pluis</span></div>
+      <div class="row"><span class="bot" style="--f:52%"><img src="assets/dog.webp" alt=""><i></i><i></i></span><span data-en="Travel guide">Reisgids</span></div>
+      <div class="row"><span class="bot" style="--f:47%"><img src="assets/block.webp" alt=""><i></i><i></i></span><span data-en="Study buddy">Studiemaatje</span></div>
+      <div class="lab" data-en="Projects">Projecten</div>
+      <div class="row"><svg><use href="#folder"/></svg><span data-en="Holiday">Vakantie</span></div>
+      <div class="row last"><svg><use href="#gear"/></svg><span data-en="Settings">Instellingen</span></div>
+    </div>
+    <div class="sheet">
+      <span class="mb"><svg><use href="#menu"/></svg></span>
+      <div class="pill"><span class="bot" data-self><img src="assets/bean.webp" alt=""><i></i><i></i></span>Pluis</div>
+      <div class="pane" data-p="1">
+        <p class="me" data-en="What's for dinner tonight? I have rice and a courgette.">Wat eten we vanavond? Ik heb rijst en een courgette.</p>
+        <div class="them"><p data-en="Fried rice with courgette and egg. Ready in twenty minutes.">Gebakken rijst met courgette en ei. Klaar in twintig minuten.</p>
+          <p data-en="You still need:">Je mist nog:</p>
+          <ul><li data-en="4 eggs">4 eieren</li><li data-en="1 spring onion">1 bosui</li><li data-en="soy sauce">sojasaus</li></ul></div>
+      </div>
+      <div class="pane" data-p="2">
+        <p class="me" data-en="Where is the washing machine manual? It shows E18.">Waar staat de handleiding van de wasmachine? Hij geeft E18 aan.</p>
+        <div class="them"><p data-en="Found it, in Downloads.">Gevonden, in Downloads.</p>
+          <div class="file"><svg><use href="#note"/></svg><span><b data-en="washing-machine-manual.pdf">handleiding-wasmachine.pdf</b><small>Downloads</small></span></div>
+          <p data-en="According to page 31 the water isn't draining. Clean the filter at the bottom right first.">Volgens pagina 31 loopt het water niet weg. Maak eerst het filter rechtsonder schoon.</p></div>
+      </div>
+      <div class="pane" data-p="3">
+        <p class="me" data-en="Tidy up my Downloads.">Ruim mijn Downloads eens op.</p>
+        <div class="them"><p data-en="Three files are in there twice. Shall I delete the copies?">Drie bestanden staan er dubbel in. Zal ik de kopieën verwijderen?</p></div>
+        <div class="ask"><b data-en="Delete files">Bestanden verwijderen</b>
+          <code data-en="beach-photo (1).jpg&#10;tickets (1).pdf&#10;soup-recipe (1).pdf">foto-strand (1).jpg&#10;kaartjes (1).pdf&#10;recept-soep (1).pdf</code>
+          <div><span class="p" data-en="Allow">Toestaan</span><span data-en="Deny">Weigeren</span></div></div>
+      </div>
+      <div class="perch">
+        <span class="bot" data-self><img src="assets/bean.webp" alt=""><i></i><i></i></span>
+        <div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div>
+        <img class="paw" data-paw src="assets/hand-bean.webp" alt=""><img class="paw r" data-paw src="assets/hand-bean.webp" alt="">
+      </div>
+    </div>
+   </div>
+   <div class="phone" aria-hidden="true"><div class="sheet">
+      <span class="mb"><svg><use href="#menu"/></svg></span>
+      <div class="pill"><span class="bot" data-self><img src="assets/bean.webp" alt=""><i></i><i></i></span>Pluis</div>
+      <div class="pane" data-p="4">
+        <p class="me" data-en="What did I need to buy again?">Wat moest ik ook alweer halen?</p>
+        <div class="them"><p data-en="For the fried rice:">Voor de gebakken rijst:</p><ul><li data-en="4 eggs">4 eieren</li><li data-en="1 spring onion">1 bosui</li><li data-en="soy sauce">sojasaus</li></ul></div>
+      </div>
+      <div class="perch">
+        <span class="bot" data-self><img src="assets/bean.webp" alt=""><i></i><i></i></span>
+        <div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div>
+        <img class="paw" data-paw src="assets/hand-bean.webp" alt=""><img class="paw r" data-paw src="assets/hand-bean.webp" alt="">
+      </div>
+   </div></div>
+  </div>
+ </div>
+</section>
+
+<section class="days wrap">
+  <h2 data-en="Made for ordinary days, not for code.">Gemaakt voor gewone dagen, niet voor code.</h2>
+  <dl>
+    <div><dt><svg aria-hidden="true"><use href="#keep"/></svg><span data-en="Memory">Geheugen</span></dt><dd data-en="See what your bots remember about you, and let them forget it again.">Zie wat je bots over je onthouden, en laat ze het weer vergeten.</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#clock"/></svg><span data-en="Tasks">Taken</span></dt><dd data-en="Let a bot do something at a set time, such as a short overview every morning.">Laat een bot iets doen op een vast moment, zoals elke ochtend een kort overzicht.</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#folder"/></svg><span data-en="Projects">Projecten</span></dt><dd data-en="Keep chats and files together, including PDF and Word.">Houd chats en bestanden bij elkaar, ook pdf en Word.</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#plug"/></svg><span data-en="Connections">Koppelingen</span></dt><dd data-en="Choose for each bot whether it can use your calendar or Drive, for example.">Kies per bot of hij bijvoorbeeld bij je agenda of Drive mag.</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#door"/></svg><span data-en="Private chat">Privéchat</span></dt><dd data-en="A chat without memory. Close it and OpenHarness deletes it.">Een chat zonder geheugen. Sluit je hem, dan verwijdert OpenHarness hem.</dd></div>
+  </dl>
+</section>
+
+<section class="need wrap">
+  <h2 data-en="Good to know">Goed om te weten</h2>
+  <div>
+    <p data-en="OpenHarness runs on your Mac and is still being developed. You use your own account with an AI provider, such as Claude.">OpenHarness draait op je Mac en is nog in ontwikkeling. Je gebruikt je eigen account bij een AI-aanbieder, zoals Claude.</p>
+    <p data-en="Your chats are stored on your Mac. To get an answer, your question does go to that provider.">Je chats worden op je Mac bewaard. Voor een antwoord gaat je vraag wel naar die aanbieder.</p>
+    <p data-en="On your iPhone it works in the browser, through Tailscale. There is nothing in the App Store.">Op je iPhone werkt het in de browser, via Tailscale. Er staat niets in de App Store.</p>
+  </div>
+</section>
+
+<section class="end">
+  <h2 data-en="Come and have a look.">Kom eens kijken.</h2>
+  <a class="btn" href="https://github.com/Ignmax/openharness-app" data-en="View on GitHub">Bekijk op GitHub</a>
+  <span class="bot" data-self aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span>
+</section>
+</main>
+
+<footer><div class="wrap"><span>OpenHarness</span><span data-en="Based on OpenMuse by Nick Vasilescu (MIT)">Gebaseerd op OpenMuse van Nick Vasilescu (MIT)</span></div></footer>
+</body>
+</html>
