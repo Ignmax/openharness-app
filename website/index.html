@@ -19,6 +19,7 @@
 // js: buttons work. mo: the page plays as one day. Without mo (reduced motion, very low windows) it is a normal page.
 document.documentElement.classList.add("js");
 if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").matches)document.documentElement.classList.add("mo")</script>
+<script src="gloss.js" defer></script>
 <script src="fur.js" defer></script>
 <script src="script.js" defer></script>
 </head>
@@ -75,19 +76,19 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
       <a class="btn" href="https://github.com/Ignmax/openharness-app" data-en="View on GitHub">Bekijk op GitHub</a>
     </div>
     <div class="perch">
-      <span class="bot seat" data-self data-k="0" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <span class="bot g seat" data-self data-k="0" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
       <button type="button" class="pet" aria-label="Aai je bot" data-en-label="Stroke your bot"></button>
       <a class="bar" href="#probeer"><span data-en="What's for dinner tonight?">Wat eten we vanavond?</span><b aria-hidden="true"><svg><use href="#up"/></svg></b></a>
-      <img class="paw" data-paw src="assets/hand-bean.webp" width="100" height="100" alt=""><img class="paw r" data-paw src="assets/hand-bean.webp" width="100" height="100" alt="">
+      <img class="paw" data-paw hidden src="assets/hand-dog.webp" width="100" height="100" alt=""><img class="paw r" data-paw hidden src="assets/hand-dog.webp" width="100" height="100" alt="">
     </div>
     <fieldset class="picker tx">
       <legend data-en="Choose your bot">Kies je bot</legend>
       <div>
-        <label><input type="radio" name="bot" value="bean" checked aria-label="Blauw" data-en-label="Blue"><span class="bot" style="--f:50%"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
-        <label><input type="radio" name="bot" value="cat" aria-label="Oranje, met kattenoren" data-en-label="Orange, with cat ears"><span class="bot" style="--f:54%"><img src="assets/cat.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
-        <label><input type="radio" name="bot" value="dog" aria-label="Groen, met ronde oren" data-en-label="Green, with round ears"><span class="bot" style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
-        <label><input type="radio" name="bot" value="block" aria-label="Roze, met voetjes" data-en-label="Pink, with feet"><span class="bot" style="--f:47%"><img src="assets/block.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
-        <label><input type="radio" name="bot" value="ghost" aria-label="Paars spookje" data-en-label="Purple ghost"><span class="bot" style="--f:44%"><img src="assets/ghost.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="bean" checked aria-label="Blauw" data-en-label="Blue"><span class="bot g" style="--f:50%"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="cat" aria-label="Oranje, met kattenoren" data-en-label="Orange, with cat ears"><span class="bot g" style="--e:#6e1742;--f:54%"><img src="assets/cat.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="block" aria-label="Roze blok, met voetjes" data-en-label="Pink block, with feet"><span class="bot g" style="--e:#550d4a;--f:47%"><img src="assets/block.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="ghost" aria-label="Paars spookje" data-en-label="Purple ghost"><span class="bot g" style="--e:#1d1072;--f:44%"><img src="assets/ghost.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
+        <label><input type="radio" name="bot" value="dog" aria-label="Groen en harig, met ronde oren" data-en-label="Green and furry, with round ears"><span class="bot" style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
         <label><input type="radio" name="bot" value="fluff" aria-label="Geel pluisbolletje" data-en-label="Yellow ball of fluff"><span class="bot" style="--f:48%"><img src="assets/fluff.webp" width="480" height="480" alt=""><i></i><i></i></span></label>
       </div>
     </fieldset>
@@ -95,10 +96,10 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
 
   <!-- 08:00 -->
   <section class="s s2">
-    <h2><span data-en="Tasks">Taken</span><span class="bot seat" data-self data-k="1" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></h2>
+    <h2><span data-en="Tasks">Taken</span><span class="bot g seat" data-self data-k="1" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></h2>
     <p class="tx line" data-en="A short overview every morning, for example.">Elke ochtend een kort overzicht, bijvoorbeeld.</p>
     <div class="brief sheet">
-      <div class="who"><span class="bot" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
+      <div class="who"><span class="bot g" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
       <p data-en="Good morning. This is on for today:">Goedemorgen. Dit staat er vandaag:</p>
       <ul><li data-en="10:30 physio">10.30 fysio</li><li data-en="Pick up a parcel">Pakketje ophalen</li><li data-en="Call grandma">Oma bellen</li></ul>
     </div>
@@ -111,19 +112,19 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
     <div class="fold f1">
       <div class="f-back"></div>
       <div class="paper"><svg><use href="#note"/></svg><b data-en="bike-receipt.pdf">bonnetje-fiets.pdf</b></div>
-      <span class="bot seat" data-self data-k="2" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <span class="bot g seat" data-self data-k="2" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
       <button type="button" class="f-front" aria-pressed="false"><span data-en="Documents">Documenten</span></button>
     </div>
     <div class="fold f2">
       <div class="f-back"></div>
       <div class="paper"><svg><use href="#note"/></svg><b data-en="birthday-list.docx">lijst-verjaardagen.docx</b></div>
-      <span class="bot seat" data-self data-k="3" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <span class="bot g seat" data-self data-k="3" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
       <button type="button" class="f-front" aria-pressed="false"><span data-en="Desktop">Bureaublad</span></button>
     </div>
     <div class="fold f3">
       <div class="f-back"></div>
       <div class="paper"><svg><use href="#note"/></svg><b data-en="washing-machine-manual.pdf">handleiding-wasmachine.pdf</b></div>
-      <span class="bot seat" data-self data-k="4" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <span class="bot g seat" data-self data-k="4" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
       <button type="button" class="f-front" aria-pressed="false"><span data-en="Downloads">Downloads</span></button>
     </div>
   </section>
@@ -133,7 +134,7 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
     <h2><span class="tx" data-en="Deleting?">Verwijderen?</span> <span class="tx" data-en="You decide.">Dat beslis jij.</span></h2>
     <p class="tx line" data-en="Nothing happens until you allow it.">Zonder jouw akkoord gebeurt er niets.</p>
     <div class="card">
-      <span class="bot seat" data-self data-k="6" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+      <span class="bot g seat" data-self data-k="6" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
       <div class="ask sheet">
         <p data-en="Three files are in Downloads twice. Shall I delete the copies?">Drie bestanden staan dubbel in Downloads. Zal ik de kopieën verwijderen?</p>
         <div class="files"><ul class="twice"><li data-en="beach-photo (1).jpg">foto-strand (1).jpg</li><li data-en="tickets (1).pdf">kaartjes (1).pdf</li><li data-en="soup-recipe (1).pdf">recept-soep (1).pdf</li></ul>
@@ -156,49 +157,49 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
       <div class="row"><svg><use href="#ok"/></svg><span data-en="Tasks">Taken</span></div>
       <div class="row"><svg><use href="#note"/></svg><span data-en="Notes">Notities</span></div>
       <div class="lab">Bots<svg><use href="#plus"/></svg></div>
-      <div class="row on"><span class="bot" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><span>Pluis</span></div>
+      <div class="row on"><span class="bot g" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><span>Pluis</span></div>
       <div class="row"><span class="bot" style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt=""><i></i><i></i></span><span data-en="Travel guide">Reisgids</span></div>
-      <div class="row"><span class="bot" style="--f:47%"><img src="assets/block.webp" width="480" height="480" alt=""><i></i><i></i></span><span data-en="Study buddy">Studiemaatje</span></div>
+      <div class="row"><span class="bot g" style="--e:#550d4a;--f:47%"><img src="assets/block.webp" width="480" height="480" alt=""><i></i><i></i></span><span data-en="Study buddy">Studiemaatje</span></div>
       <div class="lab" data-en="Projects">Projecten</div>
       <div class="row"><svg><use href="#folder"/></svg><span data-en="Holiday">Vakantie</span></div>
       <div class="row last"><svg><use href="#gear"/></svg><span data-en="Settings">Instellingen</span></div>
     </div>
     <div class="sheet">
-      <div class="pill"><span class="bot" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
+      <div class="pill"><span class="bot g" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
       <div class="pane">
         <p class="me" data-en="What's for dinner tonight? I have rice and a courgette.">Wat eten we vanavond? Ik heb rijst en een courgette.</p>
         <div class="them"><p data-en="Fried rice with courgette and egg. Ready in twenty minutes.">Gebakken rijst met courgette en ei. Klaar in twintig minuten.</p>
           <p data-en="You still need:">Je mist nog:</p>
           <ul><li data-en="4 eggs">4 eieren</li><li data-en="1 spring onion">1 bosui</li><li data-en="soy sauce">sojasaus</li></ul></div>
       </div>
-      <div class="perch"><span class="bot seat" data-self data-k="7" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div></div>
+      <div class="perch"><span class="bot g seat" data-self data-k="7" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div></div>
     </div></div>
   </section>
   <section class="s s6">
     <div class="tx side-t"><h2 data-en="Carry on with your iPhone.">Verder op je iPhone.</h2>
     <p class="line" data-en="The same chats, in the browser, while your Mac is awake.">Dezelfde chats, in de browser, zolang je Mac wakker is.</p></div>
     <div class="phone" role="img" aria-label="Hetzelfde gesprek op een iPhone, met het boodschappenlijstje." data-en-label="The same conversation on an iPhone, with the shopping list."><div class="sheet">
-      <div class="pill"><span class="bot" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
+      <div class="pill"><span class="bot g" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div>
       <div class="pane">
         <p class="me" data-en="What did I need to buy again?">Wat moest ik ook alweer halen?</p>
         <div class="them"><p data-en="For the fried rice:">Voor de gebakken rijst:</p><ul><li data-en="4 eggs">4 eieren</li><li data-en="1 spring onion">1 bosui</li><li data-en="soy sauce">sojasaus</li></ul></div>
       </div>
-      <div class="perch"><span class="bot seat" data-self data-k="8" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div></div>
+      <div class="perch"><span class="bot g seat" data-self data-k="8" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="bar"><span data-en="Message Pluis">Bericht aan Pluis</span><b><svg><use href="#up"/></svg></b></div></div>
     </div></div>
     <div class="bezel" aria-hidden="true"></div>
   </section>
 
   <!-- sunset: no words, he just watches it -->
-  <div class="s hill" aria-hidden="true"><span class="bot seat" data-self data-k="9" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></div>
+  <div class="s hill" aria-hidden="true"><span class="bot g seat" data-self data-k="9" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></div>
 
   <!-- 20:00 -->
   <section class="s s7" id="probeer" aria-labelledby="try-h">
     <h2 id="try-h" class="tx" data-en="Your turn.">Nu jij.</h2>
     <div class="play">
       <div class="sheet"><span class="shade" aria-hidden="true"></span>
-        <div aria-hidden="true"><div class="pill"><span class="bot" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div></div>
+        <div aria-hidden="true"><div class="pill"><span class="bot g" data-self><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>Pluis</div></div>
         <div class="log" role="log" aria-label="Gesprek" data-en-label="Conversation"><p class="hint" data-en="What can I do for you?">Wat kan ik voor je doen?</p></div>
-        <div class="perch" aria-hidden="true"><span class="bot seat" data-self data-k="10" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
+        <div class="perch" aria-hidden="true"><span class="bot g seat" data-self data-k="10" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span>
           <div class="bar"><span class="typed" data-en="Choose a question">Kies een vraag</span><b><svg><use href="#up"/></svg></b></div></div>
       </div>
     </div>
@@ -217,16 +218,16 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
   <section class="s s8">
     <h2 class="tx" aria-label="Privéchat" data-en-label="Private chat"><span data-en="Private">Privé</span><span data-en="&nbsp;chat">chat</span></h2>
     <p class="tx line" data-en="Close it and it's gone.">Sluit je hem, dan is hij weg.</p>
-    <div class="door" aria-hidden="true"><div class="room"></div><span class="bot seat" data-self data-k="11" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="leaf"><i></i></div></div>
+    <div class="door" aria-hidden="true"><div class="room"></div><span class="bot g seat" data-self data-k="11" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><div class="leaf"><i></i></div></div>
   </section>
 </div></div>
 
 <section class="crowd" aria-labelledby="crowd-h">
   <svg class="rise" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 121V74C260 4 520 0 800 34s560 62 800 6v81z"/></svg>
   <div class="hold">
-    <div class="lit"><h2 id="crowd-h" data-en="Made for ordinary days.">Gemaakt voor gewone dagen.</h2><span class="bot seat" data-self data-k="12" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></div>
+    <div class="lit"><h2 id="crowd-h" data-en="Made for ordinary days.">Gemaakt voor gewone dagen.</h2><span class="bot g seat" data-self data-k="12" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span></div>
     <button type="button" class="toss" data-en="Throw them in the air">Gooi ze omhoog</button>
-    <div class="row6" aria-hidden="true"><span class="bot" data-look style="--f:44%"><img src="assets/ghost.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:54%"><img src="assets/cat.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:50%"><img src="assets/bean.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:47%"><img src="assets/block.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:48%"><img src="assets/fluff.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span></div>
+    <div class="row6" aria-hidden="true"><span class="bot g" data-look style="--e:#1d1072;--f:44%"><img src="assets/ghost.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot g" data-look style="--e:#6e1742;--f:54%"><img src="assets/cat.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot g" data-look style="--f:50%"><img src="assets/bean.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:52%"><img src="assets/dog.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot g" data-look style="--e:#550d4a;--f:47%"><img src="assets/block.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span><span class="bot" data-look style="--f:48%"><img src="assets/fluff.webp" width="480" height="480" alt="" loading="lazy"><i></i><i></i></span></div>
   </div>
 </section>
 
@@ -239,7 +240,7 @@ if(matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").m
   <h2 data-en="Come and have a look.">Kom eens kijken.</h2>
   <p data-en="OpenHarness is still being developed.">OpenHarness is nog in ontwikkeling.</p>
   <a class="btn" href="https://github.com/Ignmax/openharness-app" data-en="View on GitHub">Bekijk op GitHub</a>
-  <div class="perch"><span class="bot seat" data-self data-k="13" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><img class="paw" data-paw src="assets/hand-bean.webp" width="100" height="100" alt=""><img class="paw r" data-paw src="assets/hand-bean.webp" width="100" height="100" alt=""></div>
+  <div class="perch"><span class="bot g seat" data-self data-k="13" aria-hidden="true"><img src="assets/bean.webp" width="480" height="480" alt=""><i></i><i></i></span><img class="paw" data-paw hidden src="assets/hand-dog.webp" width="100" height="100" alt=""><img class="paw r" data-paw hidden src="assets/hand-dog.webp" width="100" height="100" alt=""></div>
 </section>
 </main>
 

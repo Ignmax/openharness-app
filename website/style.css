@@ -29,12 +29,15 @@ html:not(.js) :is(.lang,.picker,.pet,.ans,.chips,.note){display:none}
 .btn:active,.s1 .bar:active{transform:scale(.97)}
 @media(hover:hover){.btn:hover{background:#1d54cd}.lang button:hover{color:var(--ink)}}
 
-/* A bot: the fur picture with two eyes on top. --z is its size, --f the height of the face.
+/* A bot: his picture with two eyes on top. .g is glossy: the eye gets an edge (--e) and a pupil, or it looks like shine. --z is its size, --f the height of the face.
    A .seat is the place where Pluis sits. Without motion you see this picture, with motion script.js measures it. */
 .bot{position:relative;display:block;flex:none;width:var(--z,28px);height:var(--z,28px)}
 .bot>img{position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none}
 .bot>i{position:absolute;left:35%;top:calc(var(--f,50%) - 10.5%);width:10%;height:21%;border-radius:99px;background:#fff}
 .bot>i+i{left:55%}
+.bot.g>i{left:34.4%;width:11.2%;background:radial-gradient(circle at 61% 47%,#fff 0 10%,#0000 11.500%),radial-gradient(circle at 50% 58%,#12162b 0 29%,#0000 31%),#fff;box-shadow:0 0 0 calc(var(--z,28px)*.013) var(--e,#171176)}
+.bot.g>i+i{left:54.4%}
+[hidden]{display:none!important}
 .seat{margin:0 auto calc(var(--z)*-.09);pointer-events:none}
 .live .seat,.live .paw{visibility:hidden}
 .perch{position:relative}

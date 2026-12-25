@@ -32,9 +32,15 @@ for (const el of crowdBots) el.dataset.shape = one("img", el).getAttribute("src"
 function setBot(id) {
   for (const el of all("[data-self]")) {
     el.style.setProperty("--f", FACE[id]);
+    el.style.setProperty("--e", Gloss.SHAPES[id]?.edge ?? "");
+    el.classList.toggle("g", id in Gloss.SHAPES);
     one("img", el).src = `assets/${id}.webp`;
   }
-  for (const el of all("[data-paw]")) el.src = `assets/hand-${id}.webp`;
+  // paws belong to fur, as in the app
+  for (const el of all("[data-paw]")) {
+    el.hidden = id in Gloss.SHAPES;
+    if (!el.hidden) el.src = `assets/hand-${id}.webp`;
+  }
   for (const el of crowdBots) el.classList.toggle("same", moves && el.dataset.shape === id);
   pluis.shape(id);
 }
@@ -105,11 +111,11 @@ const KEYS = [
   { from: 2.4, look: [0.4, 0.9] },
   { from: 2.85, seat: 4, down: 0.85, dive: false, look: [0, 1] },
   { from: 3.15, seat: 4, down: -0.12, dive: true, eyes: "happy" },
-  { from: 3.85, paws: true, look: [0, 1] },
+  { from: 3.47, paws: true, look: [0, 1] },
   { from: 5.12, look: [-0.8, -0.8] },
   { from: 6.45, look: [-0.5, -0.9] },
   { from: 7.4, yaw: 2.75 },
-  { from: 8.3, look: [-0.7, 0.7], paws: true },
+  { from: 8.02, look: [-0.7, 0.7], paws: true },
   { from: 9.6, look: [0, 0] },
   { from: 10.05, seat: 11, eyes: "closed", hide: true },
 ];
@@ -118,14 +124,28 @@ const END = KEYS.push({ from: Infinity, seat: 13, enter: 0.7, paws: true, eyes: 
 KEYS.forEach((k, i) => (k.el = one(`[data-k="${k.seat ?? i}"]`)));
 
 const pluis = (() => {
-  const box = document.createElement("div"), canvas = document.createElement("canvas");
+  const box = document.createElement("div");
   box.className = "pluis";
   box.setAttribute("aria-hidden", "true");
   let f, shape = "bean", size = 0, sent = "";
+  // Glossy and furry bots are drawn by a different script. Each gets its own layer, made the first time it is needed.
+  const made = {};
   function engine() {
-    f = window.Fur?.create(canvas);
-    if (f) box.append(canvas);
-    else f = pictureBot(box);
+    const kind = shape in Gloss.SHAPES ? "gloss" : "fur";
+    if (!made[kind]) {
+      const layer = document.createElement("div"), canvas = document.createElement("canvas");
+      box.append(layer);
+      let e = (kind === "gloss" ? Gloss : window.Fur)?.create(canvas);
+      if (e) {
+        layer.append(canvas);
+        const { resize } = e;
+        e.resize = (px) => { canvas.style.width = canvas.style.height = `${px}px`; resize(px); };
+        e.onready = wake;
+      } else e = pictureBot(layer);
+      made[kind] = { e, layer };
+    }
+    for (const k in made) made[k].layer.hidden = k !== kind;
+    if (f !== made[kind].e) { f = made[kind].e; size = 0; sent = ""; }
     f.set({ shape });
   }
   const extra = { squash: 0, yaw: 0, roll: 0, pitch: 0, eyes: "", until: 0 }; // short reactions on top of the pose
@@ -192,7 +212,6 @@ const pluis = (() => {
     const css = at.z * 1.2;
     if (!size || (t === 1 && Math.abs(size / css - 1) > 0.04)) {
       size = Math.round(css);
-      canvas.style.width = canvas.style.height = `${size}px`;
       f.resize(size);
     }
     box.style.transform = `translate(${(at.x - css / 2).toFixed(2)}px,${(at.y - css / 2).toFixed(2)}px) scale(${(css / size).toFixed(4)})`;
@@ -225,7 +244,7 @@ const pluis = (() => {
   return {
     from: null, box, go, frame, react,
     start: engine,
-    shape(id) { shape = id; if (f) { f.set({ shape: id }); pluis.happy(0.2); } },
+    shape(id) { shape = id; if (f) { engine(); pluis.happy(0.2); } },
     happy(push = 0.12) { bounceV += push * 32; react({ eyes: "happy" }, 750); },
     set still(v) { if (f) f.still = v; },
     get goal() { return goal; },
@@ -259,10 +278,10 @@ const PARTS = [
   [".s1 .perch", -1, -1, [0, 0], 0.52, 0.85, [0, 75]],
   [".s2 h2", 0.5, 0.82, [0, 70], 1.76, 2.05, [0, 75]],
   [".brief", 0.78, 1.05, [108, 10, 14], 1.6, 1.95, [108, -10, 10]],
-  [".f1>:not(.seat)", 1.58, 1.9, [0, 60, -5], 3.45, 3.75, [0, 60]],
-  [".f2>:not(.seat)", 1.64, 1.96, [0, 60, 4], 3.5, 3.8, [0, 60]],
-  [".f3>:not(.seat)", 1.7, 2.02, [0, 60, 6], 3.82, 4.05, [0, 60]],
-  [".card", 3.55, 3.95, [0, 85, -7], 5.16, 5.45, [0, 85, 5]],
+  [".f1>:not(.seat)", 1.58, 1.9, [0, 60, -5], 3.52, 3.78, [0, 60]],
+  [".f2>:not(.seat)", 1.64, 1.96, [0, 60, 4], 3.55, 3.8, [0, 60]],
+  [".f3>:not(.seat)", 1.7, 2.02, [0, 60, 6], 3.42, 3.7, [0, 76]],
+  [".card", 3.76, 4.0, [0, 102, -7], 5.16, 5.45, [0, 102, 5]],
   [".win", 4.9, 5.32, [0, 85, 0, 0.94], 6.05, 6.5, () => (tall() ? [-110, 4, -6, 0.7] : [(clamp(innerWidth * 0.04, 20, 56) - one(".win").offsetLeft) / (innerWidth / 100), 0, 0, 0.36]), [7.42, 7.75]],
   [".phone,.bezel", 6.08, 6.5, [0, 100, 9], 7.42, 7.78, [0, 100, 6]],
   [".play", 8.0, 8.42, [0, 100, 0, 0.94], 9.62, 9.95, [0, 105]],
@@ -299,8 +318,9 @@ function paint(u) {
   const hour = hourAt(u), W = innerWidth, H = sky.clientHeight, d = sun.clientWidth, arc = clamp((hour - 6.6) / 11.4);
   // the sun rises on the left, goes down behind the hill where he sits and watches; then the moon comes up
   const set = ramp(u, 7.35, 8.3);
+  sun.style.visibility = set < 1 ? "" : "hidden";
   sun.style.transform = `translate(${(W * mix(0.04, 0.58, arc) - d / 2).toFixed(1)}px,${(H * (0.7 - Math.sin(Math.PI * Math.min(arc, 0.94)) * 0.34 + set * 0.32) - d / 2).toFixed(1)}px)`;
-  const rise = ramp(u, 8.5, 10.4);
+  const rise = ramp(u, 8.5, tall() ? 9.7 : 10.4);
   moon.style.transform = `translate(${(W * mix(0.8, 0.86, rise) - d / 2).toFixed(1)}px,${(H * mix(0.9, tall() ? 0.1 : 0.2, rise) - d / 2).toFixed(1)}px)`;
   stars.style.opacity = ramp(u, 8.3, 10).toFixed(2);
   const m = Math.floor(hour * 60 + 0.01), label = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -363,6 +383,30 @@ function startDay() {
   document.addEventListener("visibilitychange", wake);
   document.fonts?.ready.then(wake);
   matchMedia("(prefers-reduced-motion:no-preference) and (min-height:500px)").addEventListener("change", () => location.reload());
+
+  // Enter plays the day by itself. Enter again, or anything else the visitor does, stops it.
+  let playing = 0;
+  const stop = () => { cancelAnimationFrame(playing); playing = 0; };
+  function play() {
+    const top = () => root.scrollHeight - innerHeight;
+    let y = scrollY >= top() - 2 ? 0 : scrollY, last = performance.now(), speed = 0;
+    const step = (now) => {
+      if (Math.abs(scrollY - y) > 60 && speed) return stop(); // moved by something else, such as the scroll bar
+      const dt = clamp((now - last) / 1000, 0, 0.05);
+      last = now;
+      speed = Math.min(1, speed + dt * 1.4); // a soft start
+      y = Math.min(y + stage.clientHeight * 0.3 * speed * dt, top());
+      scrollTo({ top: y, behavior: "instant" });
+      playing = y < top() ? requestAnimationFrame(step) : 0;
+    };
+    scrollTo({ top: y, behavior: "instant" });
+    playing = requestAnimationFrame(step);
+  }
+  addEventListener("keydown", (e) => {
+    if (playing) { stop(); if (e.key === "Enter") return; }
+    else if (e.key === "Enter" && !e.repeat && !e.defaultPrevented && !e.isComposing && !(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) && !e.target.closest?.("a,button,input,select,textarea,label,summary,[contenteditable]")) play();
+  });
+  for (const n of ["wheel", "touchstart", "pointerdown"]) addEventListener(n, stop, { passive: true });
 
   let quiet = false;
   const pet = one(".pet");
