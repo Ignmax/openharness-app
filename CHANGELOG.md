@@ -2,6 +2,7 @@
 
 ## 2026-12-25 (late)
 
+- Providers no longer show Claude as connected when you are not logged in.
 - A new install starts with a setup guide that checks your providers and connectors, also without any AI connected.
 - Delete any bot, with a confirmation; deleted bots and their chats can be restored.
 - A message sent without an AI stays in the chat, with a button to connect one; drafts survive a reload.

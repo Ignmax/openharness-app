@@ -1070,6 +1070,8 @@ export default {
   "{n} models": "{n} modellen",
   "Not running": "Draait niet",
   "CLI connected": "CLI gekoppeld",
+  "Sign in": "Inloggen",
+  "Sign in to {name}": "Inloggen bij {name}",
   "Use CLI of {name}": "CLI van {name} gebruiken",
   "Use CLI": "CLI gebruiken",
   "API key for {name}": "API-key voor {name}",

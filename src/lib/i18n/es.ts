@@ -1070,6 +1070,8 @@ export default {
   "{n} models": "{n} modelos",
   "Not running": "No está en marcha",
   "CLI connected": "CLI conectado",
+  "Sign in": "Iniciar sesión",
+  "Sign in to {name}": "Iniciar sesión en {name}",
   "Use CLI of {name}": "Usar CLI de {name}",
   "Use CLI": "Usar CLI",
   "API key for {name}": "Clave API de {name}",

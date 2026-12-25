@@ -76,7 +76,7 @@ export interface Found {
   kind: "cli" | "server";
   state: "signed-in" | "installed" | "running";
   models?: ProviderModel[];
-  cli?: { id: string; state: "on" | "off" | "unsupported"; reason?: string }; // "Use CLI": on = already connected
+  cli?: { id: string; state: "on" | "off" | "sign-in" | "unsupported"; reason?: string }; // "Use CLI": on = connected and signed in, sign-in = connected but its login does not work
   api?: { id: string; name: string }; // the provider behind its "API key" button
 }
 

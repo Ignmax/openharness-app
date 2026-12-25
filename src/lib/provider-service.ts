@@ -200,6 +200,9 @@ function cliAccounts(id: CliProviderId, cli: CliStore, statusCache: Map<string, 
   });
 }
 
+// "Found on this Mac" is about the login of the Mac itself, not about the extra ones.
+const cliState = (accounts: Account[]) => (accounts.find((a) => a.id === MAIN_ACCOUNT)?.signIn ? "sign-in" : "on");
+
 export async function getProvidersOverview(deps: ProviderServiceDeps = {}): Promise<{ connected: Conn[]; found: Found[]; claude: Conn }> {
   const keys = deps.keys ?? providerKeys;
   const usage = deps.usage ?? providerUsage;
@@ -264,11 +267,13 @@ export async function getProvidersOverview(deps: ProviderServiceDeps = {}): Prom
       app: usage.get(id, now),
     });
     const button = found.find((f) => f.cli?.id === id)?.cli;
-    if (button?.state === "off" && entry.accounts.some((a) => a.id === MAIN_ACCOUNT && a.ready)) button.state = "on";
+    if (button?.state === "off" && entry.accounts.some((a) => a.id === MAIN_ACCOUNT && a.ready)) button.state = cliState(accounts);
   }
 
   const main = deps.claudeStatus && foundById.has("claude") ? await deps.claudeStatus(MAIN_ACCOUNT) : undefined;
   const accounts = cliAccounts("claude", cli, statusCache, main ?? { loggedIn: foundById.get("claude")?.state === "signed-in" });
+  const button = foundById.get("claude")?.cli;
+  if (button?.state === "on") button.state = cliState(accounts);
   const def = cli.info("claude")!.defaultAccount;
   const claude: Conn = {
     id: "claude",

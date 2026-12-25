@@ -65,7 +65,7 @@ export function FoundRow({ f, onOpen }: { f: Found; onOpen: (p: Opened) => void 
   };
   const { cli, api } = f;
   const running = f.state === "running";
-  const sub = f.kind === "server" ? (running ? (f.models?.length ? tr("{n} models", { n: f.models.length }) : tr("Running")) : tr("Not running")) : cli?.state === "unsupported" ? cli.reason : tr(FOUND[f.state]);
+  const sub = f.kind === "server" ? (running ? (f.models?.length ? tr("{n} models", { n: f.models.length }) : tr("Running")) : tr("Not running")) : cli?.state === "unsupported" ? cli.reason : cli?.state === "sign-in" ? tr("Not signed in yet") : tr(FOUND[f.state]);
   return (
     <>
       <Line name={f.name} pre={<ProviderLogo id={f.id} />} sub={sub}>
@@ -80,6 +80,11 @@ export function FoundRow({ f, onOpen }: { f: Found; onOpen: (p: Opened) => void 
               <Icon n="ok" size={14} />
               {tr("CLI connected")}
             </span>
+          )}
+          {cli?.state === "sign-in" && (
+            <button type="button" className="btn" aria-label={tr("Sign in to {name}", { name: f.name })} onClick={() => onOpen({ id: cli.id, name: f.name })}>
+              {tr("Sign in")}
+            </button>
           )}
           {cli?.state === "off" && (
             <button type="button" className="btn" aria-label={tr("Use CLI of {name}", { name: f.name })} disabled={busy} onClick={() => void use(cli.id)}>

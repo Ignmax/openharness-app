@@ -413,6 +413,10 @@ test("service actions: test saves nothing, save tests first, browser cannot pass
     assert.deepEqual(overview.found.find((f) => f.id === "codex"), { id: "codex", name: "Codex", kind: "cli", state: "installed", cli: { id: "codex-cli", state: "off" }, api: { id: "openai", name: "OpenAI" } });
     assert.deepEqual(overview.found.find((f) => f.id === "ollama"), { id: "ollama", name: "Ollama", kind: "server", state: "running", models: [{ id: "llama3.2:latest", name: "llama3.2:latest" }] });
 
+    // Installed but signed out is never shown as connected.
+    const signedOut = await getProvidersOverview({ ...deps, found: { homeDir: "/Users/fake", existsSync: (p) => p === "/Users/fake/.local/bin/claude", getClaudeAuth: async () => ({ loggedIn: false }) } });
+    assert.deepEqual(signedOut.found.find((f) => f.id === "claude").cli, { id: "claude", state: "sign-in" });
+
     // Refresh updates status and usage for both remote and local providers.
     const refOpenAi = await handleProviderAction({ action: "refresh", id: "openai" }, deps);
     assert.deepEqual(refOpenAi.body, { ok: true, usage: { kind: "none" } });
