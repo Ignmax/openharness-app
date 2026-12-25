@@ -309,6 +309,11 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     for (let n = 2; taken(free); n++) free = `${name.slice(0, 19 - String(n).length)} ${n}`;
     return free;
   }
+  // Two projects with one name look the same in every list. An old double name may stay.
+  function oneName(own?: string) {
+    const name = str(a.name, 60)?.trim();
+    if (name && name !== own && d.projects.some((p) => p.id !== a.id && !p.code && p.name.trim().toLowerCase() === name.toLowerCase())) throw new ActionError(tr("There is already a project called {name}.", { name }));
+  }
   // Same check as the pick of a chat: an unknown value is refused, never guessed.
   function botPick(): ModelPick | undefined {
     const p = (a.pick ?? {}) as Record<string, unknown>;
@@ -436,6 +441,17 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
       if (t.messages.length && t.messages.at(-1)?.role !== "system") t.messages.push({ id: `s-${o.id}`, role: "system", content: NEW_TOPIC, timestamp: "" });
       return t.id;
     }
+    case "chat.deleteAll": {
+      sweepGone(d, () => true);
+      d.threads = d.threads.filter((t) => !isPersonal(t) || t.id === homeId(t.bots?.[0] ?? ""));
+      for (const t of d.threads.filter(isPersonal)) {
+        t.messages = [];
+        delete t.claudeSessionId;
+        delete t.claudeAccount;
+        delete (t as { hud?: unknown }).hud;
+      }
+      return "chats";
+    }
     case "chat.delete": {
       if (!d.threads.some((x) => x.id === a.id)) return String(a.id); // already gone: a private chat is wiped from two places
       const t = thread();
@@ -446,6 +462,7 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
       return t.id;
     }
     case "project.create": {
+      oneName();
       const p: PersonalProject = { id: `p${o.id}`, name: mark("New project"), icon: "star", color: 0, desc: "", instructions: "", bots: [], files: [], pinned: true, archived: false, updatedAt: o.now };
       assign(p, projectPatch());
       if (a.code === true) p.code = true;
@@ -454,6 +471,7 @@ export function applyPersonal(d: PersonalData, a: Record<string, unknown>, o: { 
     }
     case "project.save": {
       const p = project();
+      oneName(p.name);
       assign(p, { ...projectPatch(), updatedAt: o.now });
       return p.id;
     }

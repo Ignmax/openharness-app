@@ -157,6 +157,7 @@ function Bar({ placeholder, running, onSend, onStop, onType, model, limit, onLim
         {lead}
         <ModelPicker {...model} text={text.trim()} />
         <span className="sp" />
+        {text.length > 2000 && <small className="count num">{text.length.toLocaleString()}</small>}
         {used !== null && stats && (
           <Menu
             className="chip cx"
@@ -209,7 +210,7 @@ function Bar({ placeholder, running, onSend, onStop, onType, model, limit, onLim
           </button>
         )}
         {(!running || text.trim()) && (
-          <button type="button" className="ic send" aria-label={tr("Send")} onClick={send}>
+          <button type="button" className="ic send" aria-label={tr("Send")} disabled={!text.trim()} onClick={send}>
             <Icon n="up" size={19} />
           </button>
         )}

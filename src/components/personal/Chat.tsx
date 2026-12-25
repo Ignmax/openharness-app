@@ -24,7 +24,7 @@ export const botsOf = (t: ChatThread, bots: Bot[]) => bots.filter((b) => t.bots?
 
 const DONE: Partial<Record<PendingApproval["status"], string>> = { allowed_once: mark("Allowed"), always_allowed: mark("Allowed"), denied: mark("Denied"), expired: mark("Expired"), blocked: mark("Blocked") };
 
-const Message = memo(function Message({ m, bots, approval, active, onApprove, onRerunTask, taskId, wait, onBot }: { onBot: (id: string, from: "hello" | "message") => void; m: ChatMessage; bots: Bot[]; approval?: PendingApproval; active?: boolean; onApprove: (id: string, d: "deny" | "allow_once") => void; onRerunTask?: (taskId: string) => void; taskId?: string; wait: boolean; lang: string }) {
+const Message = memo(function Message({ m, bots, approval, active, onApprove, onRerunTask, taskId, wait, onBot, onReuse }: { onReuse: (text: string) => void; onBot: (id: string, from: "hello" | "message") => void; m: ChatMessage; bots: Bot[]; approval?: PendingApproval; active?: boolean; onApprove: (id: string, d: "deny" | "allow_once") => void; onRerunTask?: (taskId: string) => void; taskId?: string; wait: boolean; lang: string }) {
   if (approval?.questions)
     return approval.status === "pending" ? null : approval.answers ? (
       <dl className="qa">
@@ -64,6 +64,11 @@ const Message = memo(function Message({ m, bots, approval, active, onApprove, on
     return (
       <div className={`me${wait ? " wait" : ""}`}>
         <Markdown text={m.content} />
+        {!wait && (
+          <button type="button" className="act" aria-label={tr("Edit and send again")} title={tr("Edit and send again")} onClick={() => onReuse(m.content)}>
+            <Icon n="edit" size={14} />
+          </button>
+        )}
       </div>
     );
   if (m.fail) return null; // ChatLog draws the notice
@@ -82,11 +87,24 @@ const Message = memo(function Message({ m, bots, approval, active, onApprove, on
           )}
           <Markdown text={p.text} />
           {m.route?.note && i === parts.length - 1 && <p className="src">{m.route.note}</p>}
+          {p.text && (
+            <button type="button" className="act" aria-label={tr("Copy")} title={tr("Copy")} onClick={(e) => void copy(e.currentTarget, p.text)}>
+              <Icon n="copy" size={14} />
+              <Icon n="ok" size={14} />
+            </button>
+          )}
         </div>
       ))}
     </>
   );
 });
+
+// The tick shows for a moment in place of the icon.
+async function copy(button: HTMLElement, text: string) {
+  await navigator.clipboard.writeText(text);
+  button.classList.add("done");
+  setTimeout(() => button.classList.remove("done"), 1500);
+}
 
 // Which model, and which key or login, gave an answer. Under the last one also why, with one click to another model for this chat.
 function Badge({ m, pick, onPick }: { m: ChatMessage; pick?: Pick; onPick?: (p: Pick) => void }) {
@@ -154,6 +172,9 @@ export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask,
   const botRef = useRef(onBot);
   botRef.current = onBot;
   const openBot = useCallback((id: string, from: "hello" | "message") => botRef.current(id, from), []);
+  const starterRef = useRef(onStarter);
+  starterRef.current = onStarter;
+  const reuse = useCallback((text: string) => starterRef.current(text), []);
   const [hello, setHello] = useState(""); // the clock of this computer, so not during server rendering
   useEffect(() => setHello(greeting(new Date().getHours())), [thread.id]);
   const [first] = useState(() => !greeted);
@@ -224,7 +245,7 @@ export function ChatLog({ name, thread, bots, approvals, onApprove, onRerunTask,
         {thread.messages.map((m) => (
           <React.Fragment key={m.id}>
             {m.fail && <FailNotice m={m} fail={m.fail} fresh={!!heard.current} last={m === last && !running} pick={pick} onPick={onPick} onAgain={onAgain} onProviders={onProviders} />}
-            <Message m={m} bots={mine} approval={m.approvalId ? approvals.find((a) => a.id === m.approvalId) : undefined} active={m.approvalId === firstOpen} onBot={openBot} onApprove={approve} onRerunTask={onRerunTask} taskId={thread.task} wait={waiting.includes(m.id)} lang={lang()} />
+            <Message onReuse={reuse} m={m} bots={mine} approval={m.approvalId ? approvals.find((a) => a.id === m.approvalId) : undefined} active={m.approvalId === firstOpen} onBot={openBot} onApprove={approve} onRerunTask={onRerunTask} taskId={thread.task} wait={waiting.includes(m.id)} lang={lang()} />
             {!m.fail && m.role === "assistant" && (m !== last ? <Badge m={m} /> : !running && <Badge m={m} pick={pick} onPick={onPick} />)}
           </React.Fragment>
         ))}
@@ -270,7 +291,7 @@ export function Sitters({ chat, bots, running, doing, asks, open, onOpen }: { ch
   );
 }
 
-type Ask = "rename" | "move" | "delete" | null;
+type Ask = "rename" | "bot" | "move" | "delete" | null;
 // Options of one chat: in the header, and behind the dots in a project.
 export function ChatMenu({ thread, projects, isCode, act, running, onGone, onDeleteBot, ...btn }: { onDeleteBot?: () => void; thread: ChatThread; projects: PersonalProject[]; isCode?: boolean; act: Act; running: boolean; onGone: () => void; label: string; className: string; style?: React.CSSProperties; face: React.ReactNode }) {
   const [ask, setAsk] = useState<Ask>(null);
@@ -297,6 +318,9 @@ export function ChatMenu({ thread, projects, isCode, act, running, onGone, onDel
               </Item>
               {own && onDeleteBot && (
                 <>
+                  <Item icon="file" onClick={to("bot")}>
+                    {tr("Rename")}
+                  </Item>
                   <hr />
                   <Item icon="trash" bad disabled={running} onClick={() => (close(), onDeleteBot())}>
                     {tr("Delete bot")}
@@ -343,6 +367,14 @@ export function ChatMenu({ thread, projects, isCode, act, running, onGone, onDel
           </label>
         </Dialog>
       )}
+      {ask === "bot" && (
+        <Dialog title={tr("Rename")} ok={tr("Save")} onClose={() => setAsk(null)} run={async (f) => (await act({ action: "bot.save", id: thread.bots?.[0], name: f.get("name") })).error ?? null}>
+          <label>
+            {tr("Name")}
+            <input name="name" defaultValue={thread.title} maxLength={20} required autoFocus />
+          </label>
+        </Dialog>
+      )}
       {ask === "move" && (
         <Dialog title={tr("Move to project")} ok={tr("Move")} onClose={() => setAsk(null)} run={(f) => run({ action: "chat.save", projectId: f.get("p") })}>
           <div className="pl">
@@ -367,7 +399,9 @@ export function ChatMenu({ thread, projects, isCode, act, running, onGone, onDel
             if (!e) onGone();
             return e;
           }}
-        />
+        >
+          <p>{tr("This cannot be undone.")}</p>
+        </Dialog>
       )}
     </>
   );

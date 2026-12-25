@@ -34,6 +34,7 @@ export function Connectors({ bots, act, firstConnector }: SettingsProps) {
   const online = useOnline();
   const [failed, setFailed] = useState(false);
   const [vaultClosed, setVaultClosed] = useState(false);
+  const [vaultGone, setVaultGone] = useState(false);
   const [view, setView] = useState<View>(() => pageOf(firstConnector));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
@@ -55,6 +56,10 @@ export function Connectors({ bots, act, firstConnector }: SettingsProps) {
     fetch("/api/engine")
       .then((r) => r.json())
       .then((d) => setVaultClosed(d.vault?.state === "denied"))
+      .catch(() => {});
+    fetch("/api/notes?exists")
+      .then((r) => r.json())
+      .then((d) => setVaultGone(d.exists === false))
       .catch(() => {});
   }, []);
 
@@ -137,6 +142,7 @@ export function Connectors({ bots, act, firstConnector }: SettingsProps) {
   const builtinStatus = (id: BuiltinConnector): Status | undefined => {
     if (!usedBy(id).length) return undefined;
     if (id === "obsidian" && vaultClosed) return { text: mark("Blocked"), tone: "bad", icon: "warn", why: tr("macOS keeps your vault closed. Allow OpenHarness under Files and Folders.") };
+    if (id === "obsidian" && vaultGone) return { text: mark("No vault"), tone: "warn", icon: "warn", why: tr("There is no Obsidian Vault folder in Documents.") };
     return { text: mark("On"), tone: "on", icon: "ok" };
   };
   const ofBuiltin = (c: (typeof CONNECTORS)[number]): Item => ({ key: c.id, name: c.name, line: builtinStatus(c.id)?.why ?? tr(c.why), logo: <ConLogo builtin={c.id} name={c.name} />, bots: usedBy(c.id), status: builtinStatus(c.id), open: { at: "builtin", id: c.id } });

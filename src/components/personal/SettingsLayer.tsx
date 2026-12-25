@@ -21,7 +21,7 @@ import { shortcut } from "./shortcuts";
 import { Approvals } from "./SettingsApprovals";
 import { Connectors } from "./SettingsConnectors";
 import { ALL, ProviderUsageBlocks, Providers, type Opened } from "./SettingsProviders";
-import { COLORS, Group, Icon, Line, Meter, ProviderLogo, Seg, Switch, arrowKeys, connectorName, useOwnConnectors, type IconName, named } from "./ui";
+import { COLORS, Dialog, Group, Icon, Line, Meter, ProviderLogo, Seg, Switch, arrowKeys, connectorName, useOwnConnectors, type IconName, named } from "./ui";
 
 export type Section = "Profile" | "Appearance" | "Bots" | "Providers" | "Usage" | "Connectors" | "Phone" | "Memory";
 const SECTIONS: [Section, IconName][] = [[mark("Profile"), "user"], [mark("Appearance"), "eye"], [mark("Bots"), "bot"], [mark("Providers"), "spark"], [mark("Usage"), "usage"], [mark("Connectors"), "plug"], [mark("Phone"), "phone"], [mark("Memory"), "read"]];
@@ -332,6 +332,33 @@ function Shopping({ settings, onSettings }: SettingsProps) {
   );
 }
 
+const SHORTCUT_LIST = [["⌘N", mark("New chat")], ["⌘K", mark("Search")], ["⌘B", mark("Sidebar")], ["⌘⌥B", mark("Side panel")], ["⌘U", mark("Usage")], ["⌘,", mark("Appearance")]];
+
+function YourChats({ act }: { act: SettingsProps["act"] }) {
+  const [said, setSaid] = useState("");
+  const [ask, setAsk] = useState(false);
+  return (
+    <Group title={tr("Your chats")}>
+      <Line name={tr("Export")}>
+        <button type="button" className="btn q" onClick={async () => { const r = await act({ action: "chat.export" }); setSaid(r.error ?? tr("Saved in Downloads")); }}>
+          {tr("Export")}
+        </button>
+      </Line>
+      <Line name={tr("Delete all chats")}>
+        <button type="button" className="btn q" onClick={() => setAsk(true)}>
+          {tr("Delete")}
+        </button>
+      </Line>
+      {said && <p className="src pad" role="status">{said}</p>}
+      {ask && (
+        <Dialog title={tr("Delete all chats")} ok={tr("Delete")} bad onClose={() => setAsk(false)} run={async () => (await act({ action: "chat.deleteAll" })).error ?? null}>
+          <p>{tr("This cannot be undone.")}</p>
+        </Dialog>
+      )}
+    </Group>
+  );
+}
+
 function Profile(p: SettingsProps) {
   const { me, act } = p;
   const file = useRef<HTMLInputElement>(null);
@@ -400,6 +427,14 @@ function Profile(p: SettingsProps) {
       </Group>
       <Language {...p} />
       <Shopping {...p} />
+      <YourChats act={act} />
+      <Group title={tr("Shortcuts")}>
+        {SHORTCUT_LIST.map(([keys, name]) => (
+          <Line key={keys} name={tr(name)}>
+            <kbd>{keys}</kbd>
+          </Line>
+        ))}
+      </Group>
       <Group title={tr("About me")}>
         <textarea className="in bare" rows={5} aria-label={tr("About me")} placeholder={tr("School, work, what you like")} defaultValue={me.about} maxLength={2000} onBlur={(e) => e.target.value !== me.about && save({ about: e.target.value })} />
       </Group>

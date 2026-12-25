@@ -32,6 +32,10 @@ import { locale, mark, tr } from "@/lib/i18n";
 const MAX_CHAT_CONTENT_LENGTH = 32_000;
 const AUTOCOMPACT = ["300000", "400000", "500000", "1000000"];
 const pick = (v: unknown, allowed: string[]) => (typeof v === "string" && allowed.includes(v) ? v : null);
+// Any other failure: only there so the answer can be asked again.
+const OTHER_FAIL: ProviderFailure = { code: "error", provider: "", providerName: "", account: MAIN_ACCOUNT, accountName: "" };
+// A new message cuts off the answer ("stop"); the Stop button takes it back ("drop").
+const stoppedNote = (signal: AbortSignal, threadId: string) => (signal.reason === "stop" && !loadState().threads.find((t) => t.id === threadId)?.task ? tr("(stopped for your new message)") : tr("(stopped)"));
 const NO_AI = mark("No AI is connected yet, so I cannot answer. Connect one first, then press Try again. Your message is saved.");
 const CLAUDE_REASONS = {
   auth: mark("Claude is not logged in with this account."),
@@ -300,7 +304,7 @@ export async function POST(req: Request) {
           if (!run.stopped) noteAccountOk(target.providerId, target.account.id);
           if (run.usage) providerUsage.record(target.providerId, run.usage.in, run.usage.out, null);
           const route = { project: null, profile: "licht" as const, model: chosen.model, by: "regels" as const, note: name, free: !run.stopped, account: target.account };
-          const reply = run.stopped ? `${run.text.trim()}\n\n${tr("(stopped)")}`.trim() : run.text;
+          const reply = run.stopped ? `${run.text.trim()}\n\n${stoppedNote(abort.signal, threadId)}`.trim() : run.text;
           const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route }));
           send({
             type: "done",
@@ -352,7 +356,7 @@ export async function POST(req: Request) {
             free: !run.stopped,
             account,
           };
-          const reply = run.stopped ? `${run.text.trim()}\n\n${tr("(stopped)")}`.trim() : run.text;
+          const reply = run.stopped ? `${run.text.trim()}\n\n${stoppedNote(abort.signal, threadId)}`.trim() : run.text;
           const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route }));
           send({
             type: "done",
@@ -388,9 +392,9 @@ export async function POST(req: Request) {
           }).catch((err) => ({ text: `${tr("Error from the free model:")} ${sanitizeErrorMessage(err)}`, servedBy: freePick, stopped: false, failed: true }));
           const ok = !run.stopped && !("failed" in run);
           const route = { project: null, profile: "licht" as const, model: run.servedBy, by: "regels" as const, note: tr("free model"), free: ok };
-          const reply = run.stopped ? `${run.text.trim()}\n\n${tr("(stopped)")}`.trim() : run.text;
+          const reply = run.stopped ? `${run.text.trim()}\n\n${stoppedNote(abort.signal, threadId)}`.trim() : run.text;
           // thread.route and claudeSessionId stay as they are: the next Claude message goes on where Claude was.
-          const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route }));
+          const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route, ...("failed" in run && !run.stopped && { fail: OTHER_FAIL }) }));
           send({
             type: "done",
             thread: t,
@@ -482,14 +486,14 @@ export async function POST(req: Request) {
 
         const stopNote = run.stalled
           ? tr("(stopped: no sign of life for 90 seconds, maybe a file that is only in iCloud is stuck)")
-          : tr("(stopped)");
+          : stoppedNote(abort.signal, threadId);
         const reply = run.stopped
           ? `${run.text.trim()}${run.text.trim() ? "\n\n" : ""}${stopNote}`
           : run.isError
             ? `${tr("Error from the local engine:")} ${scrubConnectors(run.errorDetail || tr("unknown error"))}`
             : run.text;
         const route = { project: plan.route.project, profile: plan.route.profile, model: run.model || plan.model, by: plan.route.by, auto: plan.auto, skills: plan.skills?.names.length ? plan.skills.names : undefined, note: [plan.note, refused].filter(Boolean).join(" · ") || undefined, account, ...(plan.shop && { shop: true as const }) };
-        const aiMsg: ChatMessage = { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route };
+        const aiMsg: ChatMessage = { id: `a-${Date.now()}`, role: "assistant", content: reply, timestamp: nowTimeLabel(), route, ...(!run.stopped && run.isError && { fail: OTHER_FAIL }) };
 
         const t = saveAnswer((t) => {
           addAnswer(t, aiMsg);
@@ -530,7 +534,8 @@ export async function POST(req: Request) {
       } catch (err) {
         const error = scrubKey(scrubConnectors(err instanceof Error ? err.message : String(err)), apiKey);
         // Saved as the answer: nobody may be looking.
-        const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: abort.signal.reason === "stop" || abort.signal.reason === "drop" ? tr("(stopped)") : `${tr("Error from the local engine:")} ${error}`, timestamp: nowTimeLabel() }));
+        const stopped = abort.signal.reason === "stop" || abort.signal.reason === "drop";
+        const t = saveAnswer((t) => addAnswer(t, { id: `a-${Date.now()}`, role: "assistant", content: stopped ? stoppedNote(abort.signal, threadId) : `${tr("Error from the local engine:")} ${error}`, timestamp: nowTimeLabel(), ...(!stopped && { fail: OTHER_FAIL }) }));
         send({ type: "error", error, thread: t });
       } finally {
         clearInterval(beat);

@@ -469,6 +469,7 @@ export function ProjectPage({ p, bots, threads, projects, runningIds, act, onFol
                         <small className="num">{fmtChars(f.size)}</small>
                       </button>
                       <button type="button" className="ic s" aria-label={tr("Remove {name}", { name: f.name })} disabled={removing === f.id} onClick={async () => {
+                        if (!confirm(`${tr("Remove {name}", { name: f.name })}? ${tr("This cannot be undone.")}`)) return;
                         setRemoving(f.id);
                         setErr((await act({ action: "project.removeFile", id: p.id, fileId: f.id })).error ?? "");
                         setRemoving("");

@@ -390,3 +390,13 @@ kbd{font:500 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-num
 .oh2 .ph-form{display:flex;gap:8px;padding:10px 12px}.oh2 .ph-form input{flex:1;min-width:0;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 .oh2 .ph-note{margin:8px 4px 16px;color:var(--muted);font-size:13px}.oh2 ol.ph-note{padding-left:18px;list-style:decimal}.oh2 .ph-note code{overflow-wrap:anywhere;user-select:all}
 .oh2 .ph-code{font-size:22px;letter-spacing:3px;user-select:all}
+
+/* Copy an answer, or put your own words back in the box. Seen on hover and with the keyboard; always on touch. */
+.oh2 .act{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--muted);opacity:0;transition:opacity .15s var(--ease)}
+.oh2 .them:hover .act,.oh2 .me:hover .act,.oh2 .act:focus-visible{opacity:1}
+.oh2 .act svg+svg,.oh2 .act.done svg{display:none}.oh2 .act.done svg+svg{display:block}.oh2 .act.done{opacity:1}
+/* Beside the text, so they take no room of their own. */
+.oh2 .me,.oh2 .them{position:relative}.oh2 .me .act{position:absolute;right:100%;top:6px}.oh2 .them .act{position:absolute;left:100%;top:0}
+@media (hover:none){.oh2 .act{opacity:1}}
+.oh2 .f .count{color:var(--muted);font-size:12px}
+.oh2 .ic.send:disabled{opacity:.4;cursor:default}

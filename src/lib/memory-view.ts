@@ -8,6 +8,6 @@ export function memoryGroups(stored: Stored, bots: { id: string; name: string }[
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = (facts: string[] = []) => [...new Set(facts)].filter((f) => !gone.includes(f) && words.every((w) => f.toLowerCase().includes(w)));
   const left = only.length ? [] : Object.keys(stored.bots).filter((id) => !bots.some((b) => b.id === id)); // the files stay when a bot goes
-  return [{ id: "", name: tr("All bots"), facts: hits(stored.core) }, ...bots.filter((b) => !only.length || only.includes(b.id)).map((b) => ({ id: b.id, name: b.name, facts: hits(stored.bots[b.id]) })), { id: "?", name: tr("Deleted bots"), facts: hits(left.flatMap((id) => stored.bots[id])) }].filter((g) => g.facts.length);
+  return [{ id: "", name: tr("All bots"), facts: hits(stored.core) }, ...bots.filter((b) => !only.length || only.includes(b.id)).map((b) => ({ id: b.id, name: b.name, facts: hits(stored.bots[b.id]).filter((f) => !stored.core.includes(f)) })), { id: "?", name: tr("Deleted bots"), facts: hits(left.flatMap((id) => stored.bots[id])) }].filter((g) => g.facts.length);
 }
 export const memoryCount = (s: Stored) => new Set([...s.core, ...Object.values(s.bots).flat()]).size;

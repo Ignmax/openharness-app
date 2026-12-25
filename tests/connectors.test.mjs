@@ -39,7 +39,8 @@ test("addresses: everything local is refused, in every way to write it", async (
   }
   for (const url of ["http://example.com/mcp", "ftp://example.com", "file:///etc/passwd", "https://u:p@example.com/", "https://u@example.com/", "", "x", null, "https://exa mple.com/", "https://e.com/\n", "https://e.com/{tenant}/mcp", "https://e.com/?k=${HOME}", "https://e.com/%7Bx%7D", `https://e.com/${"a".repeat(2100)}`])
     await assert.rejects(checkAddress(url, never), String(url));
-  for (const ip of ["8.8.8.8", "100.63.255.255", "100.128.0.1", "172.32.0.1", "2606:4700::1111"]) assert.ok(isPublicIp(ip), ip);
+  for (const ip of ["8.8.8.8", "100.63.255.255", "100.128.0.1", "172.32.0.1", "2606:4700::1111", "64:ff9b::6812:6a0"]) assert.ok(isPublicIp(ip), ip);
+  for (const ip of ["64:ff9b::a00:1", "64:ff9b::c0a8:101", "64:ff9b::a9fe:a9fe", "64:ff9b:1::1"]) assert.ok(!isPublicIp(ip), ip);
   for (const ip of ["", "nonsense", "fe80::1%en0"]) assert.ok(!isPublicIp(ip), ip);
 });
 

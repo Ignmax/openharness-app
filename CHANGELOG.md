@@ -1,5 +1,10 @@
 # What's new
 
+## 2026-12-25 (later)
+
+- Website: the furry bot is the default again, with a Furry / Glossy switch.
+- Fixes from a user test: a fake API key is no longer accepted as connected, Exa connector, retry and copy buttons, export and delete everything.
+
 ## 2026-12-25 (late)
 
 - Providers no longer show Claude as connected when you are not logged in.

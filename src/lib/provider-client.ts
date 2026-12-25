@@ -75,7 +75,7 @@ async function safeFetch(
 }
 
 const CREDIT_RE = /insufficient[_ ]?(quota|balance|credits?|funds?)|credit balance is too low|out of credits?|no credits?|exceeded your current quota|billing/i;
-const AUTH_RE = /invalid[_ ]?api[_ ]?key|authentication[_ ]?error|unauthorized|incorrect api key|invalid x-api-key/i;
+const AUTH_RE = /invalid[_ ]?api[_ ]?key|authentication[_ ]?error|unauthorized|incorrect api key|invalid x-api-key|pass a valid api key|api key not valid/i;
 
 export function classifyHttpError(status: number, bodyText: string, providerName: string): ProviderError {
   if (status >= 300 && status < 400) return new ProviderError(tr("Redirects are not allowed."), "redirect");

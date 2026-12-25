@@ -22,7 +22,8 @@ registerHooks({
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "oh-hub-")));
 const log = path.join(home, "log.jsonl");
 fs.mkdirSync(path.join(home, ".local/bin"), { recursive: true });
-// Answers mcp_status the way claude 2.1.355 does (measured 24-12), also with the headers in it. A message "use <tool>"
+// Answers mcp_status the way claude 2.1.355 does (measured 24-12), also with the headers in it. A refused key is
+// "connected" with no tools (measured 25-12). A message "use <tool>"
 // becomes a call of that tool: first the hook, then, when the hook says "ask", the question for permission.
 fs.writeFileSync(
   path.join(home, ".local/bin/claude"),
@@ -39,7 +40,7 @@ const rpc = (id, method) => JSON.stringify({ jsonrpc: "2.0", id, method, params:
 for (const s of servers) {
   if (s.config.url) (async () => {
     const post = async (m) => { const r = await fetch(s.config.url, { method: "POST", headers: { "content-type": "application/json", ...s.config.headers }, body: m }); if (!r.ok) throw new Error(r.status === 401 ? "Server rejected the configured Authorization header (HTTP 401)" : "Error POSTing: " + await r.text()); return r.json(); };
-    try { await post(rpc(1, "initialize")); s.tools = (await post(rpc(2, "tools/list"))).result.tools; s.status = "connected"; } catch (e) { s.status = "failed"; s.error = e.message; }
+    try { await post(rpc(1, "initialize")); s.tools = (await post(rpc(2, "tools/list"))).result.tools; s.status = "connected"; } catch (e) { if (/401/.test(e.message)) { s.tools = []; s.status = "connected"; } else { s.status = "failed"; s.error = e.message; } }
   })();
   else {
     const c = cp.spawn(s.config.command, s.config.args, { env: { ...process.env, ...s.config.env } });

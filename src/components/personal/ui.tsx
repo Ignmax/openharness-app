@@ -27,6 +27,7 @@ const PATHS = {
   find: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   back: "M14 6l-6 6 6 6",
   file: "M6 3h8l5 5v13H6zM14 3v5h5",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   edit: "M4 20l1-4L16 5l3 3L8 19z",
   ok: "m5 12.500 4.500 4.500L19 7.500",
   x: "M7 7l10 10M17 7 7 17",

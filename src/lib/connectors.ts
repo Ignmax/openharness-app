@@ -77,7 +77,8 @@ function whole(s: Partial<Server> & { id: CustomConnectorId }): Server {
     reads: s.reads === "allow" ? "allow" : "ask",
     writes: s.writes === "never" ? "never" : "ask",
     allowTools: Array.isArray(s.allowTools) ? s.allowTools.filter((t) => typeof t === "string") : [],
-    lastTest: s.lastTest && Array.isArray(s.lastTest.tools) ? s.lastTest : null,
+    // An older version called a refused key "connected", with no tools: that result is not kept.
+    lastTest: s.lastTest && Array.isArray(s.lastTest.tools) && !(s.lastTest.ok && !s.lastTest.tools.length) ? s.lastTest : null,
   };
 }
 
@@ -192,6 +193,7 @@ function askStatus(file: string, id: string, timeoutMs: number): Promise<{ statu
     const child = spawn(claudeBin(), ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--tools", "", "--setting-sources", "", "--no-session-persistence", "--strict-mcp-config", "--mcp-config", file], { cwd: os.tmpdir(), env: engineEnv(), stdio: ["pipe", "pipe", "ignore"] });
     const ask = (subtype: string) => child.stdin.writable && child.stdin.write(JSON.stringify({ type: "control_request", request_id: subtype, request: { subtype } }) + "\n");
     let again: NodeJS.Timeout | undefined;
+    let empty = 0;
     let over = false;
     const finish = (r: { status: string; error?: string; tools?: string[]; reads?: string[] }) => {
       if (over) return;
@@ -217,6 +219,8 @@ function askStatus(file: string, id: string, timeoutMs: number): Promise<{ statu
       const s = list.find((x) => x?.name === id) as { status?: unknown; error?: unknown; tools?: unknown } | undefined;
       if (!s || s.status === "pending") return void (again = setTimeout(() => ask("mcp_status"), 250));
       const tools = Array.isArray(s.tools) ? s.tools : [];
+      // "connected" can come before the tools do, and also for a refused key.
+      if (s.status === "connected" && !tools.length && empty++ < 6) return void (again = setTimeout(() => ask("mcp_status"), 250));
       const names = (l: { name?: unknown }[]) => l.map((t) => String(t?.name ?? ""));
       finish({ status: String(s.status), error: String(s.error ?? ""), tools: names(tools), reads: names(tools.filter((t) => t?.annotations?.readOnly === true)) });
     });
@@ -236,13 +240,14 @@ async function runTest(s: Server, deps: Deps): Promise<ConnectorTest> {
     try {
       const r = await askStatus(await writeConfig([s], deps), s.id, deps.timeoutMs);
       const clean = (l: string[]) => l.map((t) => cleanLabel(t, 128)).filter((t) => t && !holdsSecret(t, s)).slice(0, 300);
-      if (r.status === "connected") return { at: Date.now(), ok: true, tools: clean(r.tools), ...(r.reads.length && { reads: clean(r.reads) }) };
+      if (r.status === "connected" && r.tools.length) return { at: Date.now(), ok: true, tools: clean(r.tools), ...(r.reads.length && { reads: clean(r.reads) }) };
       if (r.status === "timeout") return fail(mark("The app did not answer in time."));
       if (r.status === "engine") return fail(mark("Claude could not start for this test."));
       const problem = relayProblem(s.id);
       if (problem?.signIn || r.status === "needs-auth" || /\b40[13]\b|oauth/i.test(r.error))
         return fail(Object.keys(s.secrets).length ? mark("The app refused this key. Check that it is right and still valid.") : mark("This app wants a sign-in, and OpenHarness cannot do that yet. If the app gives you a token, add it as a header."));
       if (problem && !problem.signIn) return fail(problem.text);
+      if (r.status === "connected") return fail(mark("The app gave no tools, so there is nothing to use."));
       return fail(cleanLabel(scrubConnectors(r.error, [s]).replace(/ ?dialing http:\/\/127\.0\.0\.1\S*/, ""), 300) || mark("The app could not be reached."));
     } finally {
       done();

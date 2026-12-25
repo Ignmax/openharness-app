@@ -40,7 +40,7 @@ export function FailNotice({ m, fail, fresh, last, pick, onPick, onAgain, onProv
       <Icon n="warn" size={18} />
       <div>
         <p>{m.content}</p>
-        {!none && <small>{[fail.providerName, fail.accountName].filter(Boolean).join(" · ")}</small>}
+        {!none && fail.code !== "error" && <small>{[fail.providerName, fail.accountName].filter(Boolean).join(" · ")}</small>}
         {last && (
           <div className="ask-f">
             {none && (

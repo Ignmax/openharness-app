@@ -29,20 +29,34 @@ for (const b of all("[data-lang]")) b.addEventListener("click", () => (setLang(b
 const FACE = { bean: "50%", cat: "54%", dog: "52%", block: "47%", ghost: "44%", fluff: "48%" };
 const crowdBots = all(".row6 .bot");
 for (const el of crowdBots) el.dataset.shape = one("img", el).getAttribute("src").match(/(\w+)\.webp/)[1];
+// Furry is the normal look. Glossy exists for four of the shapes.
+let glossy = false;
+function draw(el, id, gloss) {
+  el.style.setProperty("--f", FACE[id]);
+  el.style.setProperty("--e", gloss ? Gloss.SHAPES[id].edge : "");
+  el.classList.toggle("g", gloss);
+  one("img", el).src = gloss ? `assets/gloss/still/${id}.webp` : `assets/${id}.webp`;
+}
 function setBot(id) {
-  for (const el of all("[data-self]")) {
-    el.style.setProperty("--f", FACE[id]);
-    el.style.setProperty("--e", Gloss.SHAPES[id]?.edge ?? "");
-    el.classList.toggle("g", id in Gloss.SHAPES);
-    one("img", el).src = `assets/${id}.webp`;
-  }
+  const gloss = glossy && id in Gloss.SHAPES;
+  for (const el of all("[data-self]")) draw(el, id, gloss);
   // paws belong to fur, as in the app
   for (const el of all("[data-paw]")) {
-    el.hidden = id in Gloss.SHAPES;
-    if (!el.hidden) el.src = `assets/hand-${id}.webp`;
+    el.hidden = gloss;
+    if (!gloss) el.src = `assets/hand-${id}.webp`;
   }
   for (const el of crowdBots) el.classList.toggle("same", moves && el.dataset.shape === id);
-  pluis.shape(id);
+  pluis.shape(id, gloss);
+}
+function setLook() {
+  glossy = one("[name=look]:checked").value === "gloss";
+  for (const r of all("[name=bot]")) {
+    const label = r.closest("label"), has = r.value in Gloss.SHAPES;
+    label.hidden = glossy && !has;
+    draw(one(".bot", label), r.value, glossy && has);
+  }
+  if (one("[name=bot]:checked").closest("label").hidden) one("[name=bot][value=bean]").checked = true;
+  setBot(one("[name=bot]:checked").value);
 }
 
 // ---- Pluis ----
@@ -127,11 +141,11 @@ const pluis = (() => {
   const box = document.createElement("div");
   box.className = "pluis";
   box.setAttribute("aria-hidden", "true");
-  let f, shape = "bean", size = 0, sent = "";
+  let f, shape = "bean", shiny = false, size = 0, sent = "";
   // Glossy and furry bots are drawn by a different script. Each gets its own layer, made the first time it is needed.
   const made = {};
   function engine() {
-    const kind = shape in Gloss.SHAPES ? "gloss" : "fur";
+    const kind = shiny ? "gloss" : "fur";
     if (!made[kind]) {
       const layer = document.createElement("div"), canvas = document.createElement("canvas");
       box.append(layer);
@@ -244,7 +258,7 @@ const pluis = (() => {
   return {
     from: null, box, go, frame, react,
     start: engine,
-    shape(id) { shape = id; if (f) { engine(); pluis.happy(0.2); } },
+    shape(id, gloss) { shape = id; shiny = gloss; if (f) { engine(); pluis.happy(0.2); } },
     happy(push = 0.12) { bounceV += push * 32; react({ eyes: "happy" }, 750); },
     set still(v) { if (f) f.still = v; },
     get goal() { return goal; },
@@ -716,8 +730,8 @@ function setupPlay() {
 }
 
 setupPlay();
-const kept = one("[name=bot]:checked"); // some browsers restore the choice after a reload
-setBot(kept?.value ?? "bean");
+setLook(); // some browsers restore the choice after a reload
 for (const r of all("[name=bot]")) r.addEventListener("change", () => (pluis.wakeUp(), setBot(r.value)));
+for (const r of all("[name=look]")) r.addEventListener("change", () => (pluis.wakeUp(), setLook()));
 if (store.get("oh-lang") === "en") setLang("en");
 if (moves) startDay();
