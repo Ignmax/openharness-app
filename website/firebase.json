@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "mb-openharness",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*"]
+  }
+}

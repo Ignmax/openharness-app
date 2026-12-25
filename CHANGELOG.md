@@ -1,5 +1,9 @@
 # What's new
 
+## 2026-12-25 (evening)
+
+- New website: a day with your own furry bot, with things to try and throw around.
+
 ## 2026-12-25
 
 - Use it on your iPhone over Tailscale Serve: off by default, pair with a code, unpair with one button. Add it to the home screen from Safari.
