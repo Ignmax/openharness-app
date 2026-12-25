@@ -1,0 +1,31 @@
+node_modules
+.next
+.next-*
+out
+
+# Environment & secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local runtime state, and personal companion memories
+/data/*
+!/data/workspace.example/
+
+# Logs, pidfiles & build artifacts
+*.log
+*.pid
+.openmuse-server.pid
+.openmuse-server.log
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+
+# Tauri build output
+src-tauri/target
+src-tauri/target.noindex
+src-tauri/gen
+data/projects/

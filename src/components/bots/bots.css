@@ -1,0 +1,91 @@
+/* Bots, glass and fur. Movement is transform and opacity only. */
+.gb{display:block;flex:none;overflow:visible;fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+.gb .gb-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:gb-breathe 3.6s ease-in-out infinite alternate}
+.gb .gb-look,.gb .gb-eye,.gb .gb-eye>*{transform-box:fill-box;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .2s linear}
+.gb .gb-eye>*{opacity:0}
+.gb .gb-eye>.gb-open{opacity:1}
+.gb .gb-lid{transform-box:fill-box;transform-origin:50% 50%;animation:gb-blink 6s linear infinite}
+/* look: the logo pose, up and to the right */
+.gb[data-state=look] .gb-l{transform:translate(7.5px,-5px) rotate(-17deg)}
+.gb[data-state=look] .gb-r{transform:translate(10px,-11px) rotate(-25deg) scale(.86)}
+.gb[data-state=surprised] .gb-eye>.gb-open,.gb[data-state=happy] .gb-eye>.gb-open,.gb[data-state=asleep] .gb-eye>.gb-open{opacity:0}
+.gb[data-state=surprised] .gb-eye>.gb-round,.gb[data-state=happy] .gb-eye>.gb-smile,.gb[data-state=asleep] .gb-eye>.gb-shut{opacity:1}
+.gb[data-state=surprised] .gb-eye{transform:translateY(-3px)}
+.gb[data-state=asleep] .gb-eye{transform:translateY(4px)}
+.gb[data-state=asleep] .gb-breathe{animation-duration:5.5s}
+/* working: eyes read along a line */
+.gb[data-state=working] .gb-eye>.gb-open{transform:translateY(3px) scaleY(.74)}
+.gb[data-state=working] .gb-look{animation:gb-read 2.8s ease-in-out infinite alternate}
+/* question: head tilted, one eye up. access: leans in, eyes wide, soft knock */
+.gb .gb-pose{transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.gb[data-state=question] .gb-pose{animation:gb-ask 4s ease-in-out infinite alternate;transform:rotate(-5deg)}
+.gb[data-state=question] .gb-l{transform:translate(-3px,-5px)}
+.gb[data-state=question] .gb-r{transform:translate(-1px,-11px) scale(1.08)}
+.gb[data-state=access] .gb-pose{animation:gb-knock 4s ease-in-out infinite}
+.gb[data-state=access] .gb-eye{transform:translateY(-6px) scale(1.12)}
+.gb .gb-badge{opacity:0;transform:scale(.6);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .2s linear}
+.gb[data-state=question] .gb-badge.gb-question,.gb[data-state=access] .gb-badge.gb-access{opacity:1;transform:none}
+.gb .gb-halo{opacity:0}
+.gb[data-state=question] .gb-question .gb-halo,.gb[data-state=access] .gb-access .gb-halo{animation:gb-halo 2.6s ease-out infinite}
+/* sidebar size: a resting bot stands still, so only bots that need something move */
+.gb[data-small]:is([data-state=rest],[data-state=look],[data-state=asleep]) .gb-breathe{animation:none}
+/* A live bot: eyes and head follow the pointer, and now and then it does something. Units are those of the 100 x 100 drawing. */
+.gbw{position:relative;display:block;flex:none}
+.gbw.live .gb-pose{transform:rotate(var(--r,0deg))}
+.gbw.live .gb-look{transform:translate(var(--x,0px),var(--y,0px));transition-duration:.18s}
+.gbw.live .gb-pupil{transform:translate(calc(var(--x,0px)*.28),calc(var(--y,0px)*.28));transition:transform .18s cubic-bezier(.4,0,.2,1)}
+.gbw.live.hop .gb-breathe{animation:gb-hop .62s cubic-bezier(.32,.72,0,1)}
+.gbw.live.peek .gb-pose{animation:gb-peek 2.2s ease-in-out}
+.gbw.live.wave .gb-pose{animation:gb-lean 1.5s ease-in-out}
+.gbw.live.happy .gb-eye>.gb-open,.gbw.live.sleep .gb-eye>.gb-open{opacity:0}
+.gbw.live.happy .gb-eye>.gb-smile,.gbw.live.sleep .gb-eye>.gb-shut{opacity:1}
+.gbw.live.sleep .gb-breathe{animation-duration:5.5s}
+.gb .gb-hand{transform-box:fill-box;transform-origin:50% 90%}
+.gbw.live.wave .gb-hand.gb-b{animation:gb-wave 1.5s ease-in-out}
+.gbw.live.hop .gb-hand{animation:gb-pawhop .62s cubic-bezier(.32,.72,0,1)}
+.gb[data-state=working] .gb-hand{animation:gb-tap .3s ease-in-out infinite alternate}
+.gb[data-state=working] .gb-hand.gb-b{animation-delay:-.3s}
+@keyframes gb-hop{0%{transform:scale(1.06,.9)}45%{transform:translateY(-16px) scale(.96,1.05)}100%{transform:none}}
+@keyframes gb-pawhop{45%{transform:translateY(-12px)}}
+@keyframes gb-peek{25%,40%{transform:rotate(-6deg) translateX(-3px)}65%,80%{transform:rotate(6deg) translateX(3px)}}
+@keyframes gb-lean{20%,75%{transform:rotate(-5deg)}}
+@keyframes gb-wave{0%,100%{transform:none}18%{transform:translate(9px,-40px) rotate(24deg)}36%{transform:translate(9px,-40px) rotate(-12deg)}54%{transform:translate(9px,-40px) rotate(28deg)}72%{transform:translate(9px,-40px) rotate(-8deg)}}
+@keyframes gb-ask{from{transform:rotate(-6deg)}to{transform:rotate(-2deg)}}
+@keyframes gb-knock{0%,30%,100%{transform:none}8%,22%{transform:rotate(4deg)}15%{transform:rotate(1deg)}}
+@keyframes gb-halo{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(1.7);opacity:0}}
+@keyframes gb-breathe{from{transform:scale(1,.99)}to{transform:scale(.995,1.012)}}
+@keyframes gb-blink{0%,96%,100%{transform:none}98%{transform:scaleY(.08)}}
+@keyframes gb-read{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@keyframes gb-tap{from{transform:none}to{transform:translateY(-7px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.gb,.gb *{animation:none!important;transition:none!important}.gbw.live :is(.gb-pose,.gb-look,.gb-pupil){transform:none!important}}
+/* Follows the app's own switch for calm mode. */
+html.oh-still .gb,html.oh-still .gb *{animation:none!important;transition:none!important}
+html.oh-still .gbw.live :is(.gb-pose,.gb-look,.gb-pupil){transform:none!important}
+
+/* Bot maker: the bot stays in view, only the choices under it scroll. No words on the pictures; the name is in the label. */
+.bm-top{position:sticky;top:0;z-index:2;display:grid;gap:10px;padding-bottom:12px;background:var(--sheet)}
+.bm-stage{position:relative;display:grid;place-items:center;height:188px;border-radius:16px;background:var(--soft)}
+.bm-stage>.ic{position:absolute;bottom:8px}
+.bm-new{left:8px}.bm-undo{right:8px}
+.bm-undo:disabled{opacity:.35}
+.bm-body{display:grid;gap:12px;align-content:start;min-height:264px}
+.bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bm-grid.two{grid-template-columns:1fr 1fr}.bm-grid.four{grid-template-columns:repeat(4,1fr)}
+.bm-card{position:relative;display:grid;place-items:center;min-height:82px;border-radius:14px;background:var(--soft)}
+.bm-grid.two .bm-card{min-height:136px}
+.bm-face{overflow:hidden;min-height:68px}
+.bm-face>.gb{position:absolute;left:50%;top:50%;transform:translate(-50%,var(--f))}
+.bm-card>.gb{transition:transform .18s var(--ease-out-ui,ease-out)}
+@media(hover:hover){.bm-card:not(.bm-face):hover>.gb{transform:scale(1.05)}}
+.bm-card:active>.gb{transition-duration:.08s}
+.bm-card[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--act)}
+.bm-card:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.bm-line{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font-size:14px}
+.oh2 .bm .bm-dots{gap:10px;padding:4px 2px}
+.oh2 .bm .bm-dots button{width:36px;height:36px;border-radius:50%}
+.oh2 .bm .bm-ab{justify-content:center;align-items:center;gap:14px;padding:8px 0 2px}
+.oh2 .bm .bm-ab .cp-ring{width:56px;height:56px}
+.oh2 .bm .swatches.bm-ab .cp-ring.on{box-shadow:none}
+.oh2 .bm .bm-ab .ic{border-radius:50%;box-shadow:none}
+.bm-note{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.bm-face>.gb{width:176px;height:176px}.oh2 .bm .bm-dots button{width:44px;height:44px}}

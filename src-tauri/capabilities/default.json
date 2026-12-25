@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The page of the local OpenHarness server may drag its own window. Only the app itself opens windows (src/main.rs).",
+  "windows": ["main", "chat-*"],
+  "remote": { "urls": ["http://127.0.0.1:3000/*"] },
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

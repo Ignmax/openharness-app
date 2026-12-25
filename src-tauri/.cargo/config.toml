@@ -1,0 +1,3 @@
+# .noindex: macOS never shows the app in this folder next to the one in /Applications.
+[build]
+target-dir = "target.noindex"

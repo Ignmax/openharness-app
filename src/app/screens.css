@@ -1,0 +1,307 @@
+/* Screens, bots and Code. Uses the colour names of personal.css. */
+.oh2 .rail .look{padding-top:0}
+.oh2 .rail .far{margin-top:32px}
+.oh2 .rem{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;font-size:13.5px;overflow-wrap:anywhere}
+.oh2 .rail textarea[aria-label^="Own note"]{width:100%;margin-top:8px}
+
+.oh2 .sessions{display:flex;flex-direction:column;padding-left:18px}
+
+.oh2 .ideas{width:100%}
+.oh2 .ideas ul{list-style:none;margin:0;padding:0}
+.oh2 .ideas li{padding:16px 0;border-top:1px solid var(--line)}
+.oh2 .ideas h2{font-size:15px;font-weight:600;margin:0 0 4px}
+.oh2 .ideas li p{color:var(--muted);margin:0 0 10px}
+.oh2 .ideas .acts{display:flex;gap:8px}
+.oh2 .ideas .none{color:var(--muted)}
+.oh2 .ideas [role=alert]{color:var(--danger)}
+
+/* 1, 2 and 3 show while the card itself has the focus */
+.oh2 .ask .k1{display:none}
+.oh2 .ask:focus-within .k1{display:inline-block}
+.oh2 .ask:focus-within .km{display:none}
+.oh2 .ask .ask-b{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.oh2.incode .f textarea{min-height:76px}
+.oh2 .cbot{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 auto 4px;padding:0 14px;min-height:44px}
+.oh2 .cbot svg{flex:none;transform-origin:30% 30%}
+.oh2 .cbot path{fill:var(--act)}
+.oh2 .cbot circle{fill:var(--sheet)}
+.oh2 .cbot span{font-size:13px;color:var(--muted)}
+.oh2 .cbot div{display:flex;flex-direction:column;min-width:0}.oh2 .cbot small{font-size:12px;color:var(--muted)}
+.oh2 .cbot.work svg{animation:cbot 2.4s ease-in-out infinite alternate}
+@keyframes cbot{from{transform:translate(-2px,1px) rotate(-6deg)}to{transform:translate(8px,-3px) rotate(7deg)}}
+
+/* Nothing moves when nobody looks: a hidden window stops all, a quiet one stops the resting bots. */
+.oh2 .gbw:not(.live) .gb[data-state=rest] *{animation:none}
+html.oh-hidden .oh2 *,html.oh-hidden .oh2 *::after{animation-play-state:paused!important}
+html.oh-idle .oh2 .gbw .gb[data-state=rest] *,html.oh-idle .oh2 .bm-stage .gb *{animation-play-state:paused!important}
+.oh2 .bm-card .gb *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.oh2 .cbot.work svg{animation:none}}
+html.oh-still .oh2 .cbot.work svg{animation:none}
+
+/* A chat in its own window: only the chat. */
+.oh2.solo aside,.oh2.solo .menu-btn{display:none}
+.oh2.solo main{margin:8px}
+.oh2.solo .app{grid-template-columns:minmax(0,1fr)}
+.oh2.solo .app.r{grid-template-columns:minmax(0,1fr) auto}
+
+.oh2 .tasks .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.oh2 .tasks .head h1,.oh2 .tasks .head h2{margin:0}
+.oh2 .tasks .head{margin-bottom:6px}
+.oh2 .tasks .stop{display:flex;align-items:center;justify-content:space-between;padding:10px 0;color:var(--muted)}
+.oh2 .tasks .li{padding:16px 0;border-top:1px solid var(--line)}
+.oh2 .tasks .runs{margin:28px 0 8px}
+.oh2 dialog select{width:100%;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+
+.oh2 .ask .ask-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0;font-size:13px}
+.oh2 .ask .ask-r dt{color:var(--muted)}
+.oh2 .ask .ask-r dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.oh2 .ideas .of{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.oh2 .ideas>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.oh2 .ideas>.head h1{margin:0}
+
+/* Code projects & Changes diff panel (7.3 + 7.5) */
+.oh2 .cd-path{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px;font-size:13px;color:var(--muted);font-family:var(--mono,ui-monospace,monospace)}
+.oh2 .cd-branch{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--info-lightest);color:var(--info-darker);font-size:12px;font-weight:500;font-family:var(--mono,ui-monospace,monospace);max-width:140px}
+.oh2 .cd-sk{display:flex;flex-direction:column;gap:8px}
+.oh2 .cd-clean{color:var(--success-darker);font-size:13px;font-weight:500;margin:0}
+.oh2 .cd-sum{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.oh2 .cd-add{color:var(--success-darker);font-weight:500}
+.oh2 .cd-del{color:var(--danger-darker);font-weight:500}
+.oh2 .changes-rail{width:380px}
+@media (min-width:1121px){.oh2:not(.solo) .app.r:has(.changes-rail){grid-template-columns:248px minmax(0,1fr) 380px}}
+.oh2 .cd-files{display:flex;flex-direction:column;gap:2px;margin:8px 0 12px;max-height:220px;overflow:auto}
+.oh2 .cd-file{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;font-size:13px;text-align:left;cursor:pointer;transition:background-color .14s ease}
+.oh2 .cd-file:hover{background:var(--hover)}
+.oh2 .cd-file.on{background:var(--sel);font-weight:500}
+.oh2 .cd-cnt{display:inline-flex;gap:6px;flex:none;font-size:12px}
+.oh2 .cd-st{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font-size:11px;font-weight:600;flex:none;font-family:var(--mono,ui-monospace,monospace)}
+.oh2 .cd-st.st-m{background:var(--warning-lightest);color:var(--warning-darker)}
+.oh2 .cd-st.st-a,.oh2 .cd-st.st-u{background:var(--success-lightest);color:var(--success-darker)}
+.oh2 .cd-st.st-d{background:var(--danger-lightest);color:var(--danger-darker)}
+.oh2 .cd-st.st-r{background:var(--info-lightest);color:var(--info-darker)}
+.oh2 .cd-view{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.oh2 .cd-vh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12px;font-family:var(--mono,ui-monospace,monospace);color:var(--muted)}
+.oh2 .cd-diff{margin:0;padding:8px 0;max-height:360px;overflow:auto;font-size:12px;line-height:1.5;font-family:var(--mono,ui-monospace,monospace);font-variant-numeric:tabular-nums}
+.oh2 .cd-diff span{display:block;padding:0 10px;white-space:pre}
+.oh2 .cd-diff span.a{background:var(--success-lightest);color:var(--success-darker)}
+.oh2 .cd-diff span.d{background:var(--danger-lightest);color:var(--danger-darker)}
+.oh2 .cd-diff span.h{color:var(--info-darker);background:var(--soft)}
+.oh2 .cd-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.oh2 .cd-src li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oh2 .cd-tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);flex:none}
+.oh2 .cd-tag.tag-icloud{background:var(--warning-lightest);color:var(--warning-darker)}
+.oh2 .cd-tag.tag-blocked{background:var(--danger-lightest);color:var(--danger-darker)}
+.oh2 .cd-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--info-lightest);color:var(--info-darker);font-size:11px;font-weight:600}
+.oh2 .act .btn-inline{margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--act);font-size:12px;font-weight:500;cursor:pointer}
+.oh2 .act .btn-inline:hover{background:var(--soft)}
+@media (max-width:760px){.oh2 .changes-rail{width:auto}}
+@media (prefers-reduced-motion:reduce){.oh2 .cd-file{transition:none}}
+/* The bots sit on the edge of the message bar: only fur and paws hang a few pixels over it, above the first line of text. */
+.oh2 .f .sit{z-index:2}.oh2 .f .sit button{bottom:-3px}.oh2 .f .sit button.gl{bottom:-8px}
+.oh2 .f .box{position:relative;z-index:1}
+/* Floating top header fade: masks scrolling text calmly behind pills on desktop and mobile without blocking clicks or the scrollbar. */
+.oh2 main header:has(.pill)::before{content:"";position:absolute;inset:-8px -4px -14px -16px;border-top-left-radius:12px;background:linear-gradient(to bottom,var(--sheet) 0%,color-mix(in srgb,var(--sheet) 94%,transparent) 40%,color-mix(in srgb,var(--sheet) 62%,transparent) 66%,color-mix(in srgb,var(--sheet) 20%,transparent) 87%,transparent 100%);pointer-events:none;z-index:-1}
+@media (max-width:760px){.oh2 main header::before{content:"";position:absolute;background:linear-gradient(to bottom,var(--sheet) 0%,color-mix(in srgb,var(--sheet) 94%,transparent) 40%,color-mix(in srgb,var(--sheet) 62%,transparent) 66%,color-mix(in srgb,var(--sheet) 20%,transparent) 87%,transparent 100%);pointer-events:none;z-index:-1}.oh2 main header::before,.oh2 main header:has(.pill)::before{inset:-12px -4px -12px -12px;border-top-left-radius:0}}
+/* Project workspace and calm empty states. */
+.oh2 .empty{padding:28px 16px;border:1px dashed var(--line);border-radius:14px;text-align:center;display:grid;justify-items:center;gap:10px;color:var(--muted);font-size:14px}
+.oh2 .desc:has(+.pj-meta){margin-bottom:6px}
+.oh2 .pj-meta{color:var(--muted);font-size:12.5px;margin-bottom:20px}
+.oh2 .pj-chat{flex:1;min-width:0;display:block}
+.oh2 .pj-chat .t,.oh2 .pj-chat small{display:block}
+.oh2 .pj-chat small{font-size:12px;color:var(--muted)}
+.oh2 .pj-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.oh2 .list .pj-head h2{padding-bottom:0}
+.oh2 .pj-idea{display:flex;align-items:center;gap:12px;padding:8px 0 8px 10px}
+.oh2 .file-open{flex:1;min-width:0;min-height:32px;display:flex;align-items:center;gap:8px;text-align:left;border-radius:8px}
+.oh2 .file-open:hover{background:var(--soft)}
+.oh2 .file-open small{flex:none;color:var(--muted);font-size:12px}
+.oh2 dialog:has(.file-view) h2{overflow-wrap:anywhere}
+.oh2 .file-view{height:min(50vh,360px)}
+.oh2 .file-pre{height:100%;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;-webkit-user-select:text;user-select:text}
+@media (max-width:760px){
+  .oh2 .file-open,.oh2 .pj-ideas .btn,.oh2 .empty .btn,.oh2 dialog:has(.file-view) .btn{min-height:44px}
+  .oh2 .file .ic.s{width:44px;height:44px}
+}
+
+/* Appearance: own accent */
+.oh2 .set-r:has(>.swatches){flex-wrap:wrap}
+.oh2 .swatches{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
+.oh2 .swatches button{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--input)}
+.oh2 .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--ink)}
+.oh2 .swatches button:focus-visible{outline:2px solid var(--act);outline-offset:5px}
+@media (max-width:760px){.oh2 .swatches button{width:36px;height:36px}}
+@media (max-width:760px){.oh2 .set-r:has(.swatches)>.g{flex:1 0 100%}}
+
+/* Scrollbars: thin, and only there while you are in that part. macOS draws thick grey ones as soon as a mouse is plugged in. */
+.oh2 ::-webkit-scrollbar,.oh2-vars ::-webkit-scrollbar{width:10px;height:10px}
+.oh2 ::-webkit-scrollbar-track,.oh2-vars ::-webkit-scrollbar-track,.oh2 ::-webkit-scrollbar-corner{background:transparent}
+.oh2 ::-webkit-scrollbar-thumb,.oh2-vars ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:5px;background:transparent content-box}
+.oh2 :is(:hover,:focus-within)::-webkit-scrollbar-thumb,.oh2-vars :is(:hover,:focus-within)::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.oh2 ::-webkit-scrollbar-thumb:hover{background-color:var(--muted)}
+.oh2 main>.scroll::-webkit-scrollbar-track{margin:56px 0 12px}
+/* The sidebar list stops at a whole row and scrolls per row. */
+.oh2 nav{margin-right:-12px;padding-right:2px;overflow-y:scroll;scroll-snap-type:y proximity}
+.oh2 nav>*{scroll-snap-align:end}
+.oh2 aside>.foot{margin-top:auto}
+.oh2 nav[data-more]+.foot{border-top:1px solid var(--line)}
+@media(min-width:761px) and (max-height:760px){.oh2 nav .head2:not(:first-child){margin-top:4px}.oh2 nav{padding-top:0}}
+@media(min-width:761px){.oh2 .page.ideas,.oh2 .page.notes{max-width:720px}}
+
+/* Soft background of a chat */
+.oh2 .bk{--bk:oklch(from var(--bc) .9 min(c,.062) h);position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;transition:opacity .7s var(--ease-move)}
+html[data-oh-theme=dark] .oh2 .bk{--bk:oklch(from var(--bc) .37 min(c,.085) h)}
+.oh2 .bk.quiet{opacity:.55}
+.oh2 .bk>div{position:absolute;inset:0;transition:transform .7s var(--ease-move)}
+.oh2 .bk>div[data-k="1"]{transform:translate(7%,-5%) rotate(7deg)}
+.oh2 .bk>div[data-k="2"]{transform:translate(-6%,-2%) rotate(-6deg)}
+.oh2 .bk>div[data-k="3"]{transform:translate(3%,-8%) rotate(4deg)}
+.oh2 .bk i{position:absolute;width:115%;height:100%;border-radius:50%;background:radial-gradient(closest-side,var(--bk),color-mix(in oklab,var(--bk) 78%,transparent) 28%,color-mix(in oklab,var(--bk) 38%,transparent) 56%,color-mix(in oklab,var(--bk) 10%,transparent) 80%,transparent);animation:bk-a 46s ease-in-out infinite alternate}
+.oh2 .bk i:nth-child(1){left:-42%;bottom:-44%}
+.oh2 .bk i:nth-child(2){right:-46%;bottom:-32%;opacity:.85;animation-name:bk-b;animation-duration:58s}
+.oh2 .bk i:nth-child(3){left:-6%;bottom:-62%;animation-name:bk-c;animation-duration:52s}
+.oh2 .bk::after{content:"";position:absolute;inset:0;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Typing and a running conversation: everything stands still. */
+.oh2 .bk.quiet i,.oh2 main:has(.f textarea:not(:placeholder-shown)) .bk i{animation-play-state:paused}
+.oh2 .bk.st i{animation:none}.oh2 .bk.st>div{transition:none}
+@keyframes bk-a{to{transform:translate(14%,-9%) scale(1.12)}}
+@keyframes bk-b{to{transform:translate(-13%,-14%) scale(.92)}}
+@keyframes bk-c{to{transform:translate(9%,-12%) scale(1.1)}}
+
+/* New chat */
+.oh2 .fly{display:block}
+.oh2 .starts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.oh2 .starts button{min-height:34px;padding:0 14px;border-radius:12px;font-size:13px;color:var(--ink);background:var(--sheet);box-shadow:0 0 0 1px var(--line)}
+.oh2 .starts button:hover{background:var(--soft)}
+.oh2 .hello.first>div:first-child{animation:hi-bot .45s cubic-bezier(.34,1.4,.64,1) backwards}
+.oh2 .hello.first :is(h1,.starts button){animation:o2-in .29s var(--ease-out-ui) 80ms backwards}
+.oh2 .hello.first .starts button{animation-delay:120ms}.oh2 .hello.first .starts button:nth-child(2){animation-delay:160ms}.oh2 .hello.first .starts button:nth-child(3){animation-delay:200ms}
+@keyframes hi-bot{from{opacity:0;transform:scale(.9)}}
+.oh2 .hd-r{position:absolute;right:0;top:0;display:flex;gap:8px}
+.oh2 .hd-r .pill.priv-btn{position:static;margin:0}
+.oh2 .hd-r .pill.sm:not(.priv-btn){padding:0 12px 0 10px;gap:6px}
+@media(min-width:761px){.oh2 header:has(.hd-r .priv-btn){padding:0 176px}}
+@media(max-width:760px){
+  .oh2 header:has(.hd-r>*){padding:0;gap:6px;justify-content:flex-start}
+  .oh2 header:has(.hd-r>*) .menu-btn.ic{position:static;flex:none}
+  .oh2 header:has(.hd-r>*) .pill:not(.sm):not(.dots){padding:0 11px 0 6px;margin-left:0}
+  .oh2 .bk i{width:190%}.oh2 .bk i:nth-child(1){left:-110%}.oh2 .bk i:nth-child(2){right:-100%}.oh2 .bk i:nth-child(3){left:-45%}
+  .oh2 .hd-r{position:static;margin-left:auto;gap:6px}
+  .oh2 .hd-r .pill{height:44px}
+  .oh2 .hd-r .priv-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .oh2 .starts button{min-height:44px;font-size:14px}
+}
+/* Own colour: a rainbow ring with a plus */
+.oh2 .swatches .cp-ring{border-radius:50%;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle,var(--own) 0 57%,transparent 60%),conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e);box-shadow:none}
+.oh2 .swatches .cp-ring.on{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--ink)}
+.oh2 .swatches .cp-ring.on svg{display:none}
+.oh2 .swatches :is(.bg-bot,.bg-plain){display:grid;place-items:center;background:var(--sheet);color:var(--muted)}
+.oh2 .swatches .bg-plain{background:linear-gradient(135deg,var(--sheet) 47%,var(--input) 48% 52%,var(--sheet) 53%)}
+.oh2 .box:focus-within{outline:0;box-shadow:0 0 0 1.5px var(--act),0 6px 24px color-mix(in srgb,var(--act) 14%,transparent)}
+
+/* Model picker */
+.oh2 .mp-x{color:var(--muted)}
+.oh2 .mp-c b{max-width:140px}
+.oh2 .mp-c>svg:not(:first-child){width:12px;height:12px;opacity:.7}
+.oh2 .mp{display:block;margin:0}
+.oh2 .mp-top{display:flex;align-items:center;gap:4px;padding-bottom:4px}
+.oh2 .mp-top .mp-q{flex:1;height:36px;margin:0 6px 0 0}
+.oh2 .mp-all{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-areas:"r m"}
+.oh2 .mp-all .mp-l{grid-area:m;min-height:232px;padding:4px 0 4px 6px}
+.oh2 .mp-l.first{min-height:0;max-height:none;padding:0}
+.oh2 .mp-i .row{padding-right:10px}.oh2 .mp-all .mp-i .row{padding-right:42px}
+.oh2 .mp-i small{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+.oh2 .mp-i kbd{margin-left:0;min-width:24px;text-align:right}.oh2 .mp-i .t:last-of-type:not(:has(~small))~kbd{margin-left:auto}
+.oh2 .mp-i .row>svg:last-child{margin-left:4px;width:20px}
+.oh2 .mp-l.first>.row>svg:last-child{margin-left:auto;color:var(--muted)}
+.oh2 .mp-l .row>svg:first-child{color:var(--muted);width:20px;height:20px;padding:2px;flex:none}
+.oh2 .mp-n{margin:4px 8px;font-size:12px;color:var(--warning-darker)}
+.oh2 .mp-e{border-top:1px solid var(--line);margin-top:6px;padding:4px 4px 6px}
+.oh2 .mp-e .lab{margin:4px 4px 6px}
+.oh2 .mp-e small{display:block;margin:6px 4px 0;font-size:12px;color:var(--muted)}
+.oh2 .mp-e .seg button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+@media(max-width:760px){
+  /* On a phone the picker is a sheet from below. */
+  .oh2 .pop.fix:has(.mp){left:0!important;right:0;top:auto!important;bottom:0;width:100%!important;max-width:none;max-height:80dvh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom));transform-origin:50% 100%!important}
+  .oh2 .mp-c b{max-width:110px}
+  .oh2 .mp-i kbd{display:none}
+}
+
+/* The key or login in the chip and the picker. Long names give way, the chat bar never does. */
+.oh2 .ctl{min-width:0}.oh2 .ctl>*{flex:none}.oh2 .ctl>.sp{flex:1 1 0}
+.oh2 .ctl>.mp-c{flex:0 1 auto;min-width:0;overflow:hidden}.oh2 .mp-c>*{flex:none}.oh2 .mp-c>.t{flex:0 1 auto}
+.oh2 .mp-c b.t{min-width:3em}.oh2 .mp-a{max-width:120px;min-width:2.5em}.oh2 .mp-a.gone{max-width:none;color:var(--warning-darker)}
+.oh2 .mp-ac{max-height:210px;overflow:auto}
+.oh2 .mp-ac .row small{flex:0 1 auto;margin:0 0 0 auto}
+.oh2 .mp-ac .row:disabled{opacity:1;color:var(--muted)}.oh2 .mp-ac .row:disabled small{color:var(--danger)}
+.oh2 .mp-ac .row svg{flex:none;color:var(--act)}
+.oh2 .pop.fix:has(.mp){max-height:calc(100dvh - 16px);overflow:auto}
+
+/* An answer that failed */
+.oh2 .fail{--fc:var(--danger-darker);display:flex;gap:10px;max-width:92%;padding:12px 14px;border:1px solid var(--danger-lighter);border-radius:14px;background:var(--danger-lightest);overflow-wrap:anywhere}
+.oh2 .fail.soft{--fc:var(--warning-darker);border-color:var(--warning-lighter);background:var(--warning-lightest)}
+.oh2 .fail>svg{flex:none;margin-top:2px;color:var(--fc)}
+.oh2 .fail>div{min-width:0}
+.oh2 .fail p{-webkit-user-select:text;user-select:text}
+.oh2 .fail small{display:block;margin-top:2px;color:var(--ink)}
+.oh2 .fail .ask-f{margin-top:10px}
+.oh2 .fail .b{max-width:100%;background:var(--sheet)}
+.oh2 .fail .err{color:var(--fc)}
+
+/* Settings > Providers */
+.oh2 .stw>div>.err{margin:-6px 2px 18px}
+.oh2 .row-err{margin:0;padding:0 14px 12px}
+.oh2 .cli-on{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 6px}
+.oh2 .set-r>.acts{align-items:center;justify-content:flex-end}
+.oh2 .ac+.ac{border-top:1px solid var(--line)}
+.oh2 .ac .cd-tag{display:inline-block;margin-left:8px;font-weight:500;vertical-align:1px}
+.oh2 .ac-in{display:grid;gap:8px;margin:0 14px 14px;padding:12px;border-radius:12px;background:var(--soft)}
+.oh2 .ac-in small{color:var(--ink)}
+.oh2 .ac-in code{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);font:12px/1.55 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.oh2 .set-r.note{align-items:flex-start}.oh2 .set-r.note p{flex:1;min-width:0}
+.oh2 .set-r>svg:first-child{flex:none;width:26px;color:var(--muted)}
+.oh2 .heirs{margin:14px 0 0;padding:0;border:0}
+.oh2 .heirs legend{padding:0 8px 4px;font-size:13px;font-weight:600}
+.oh2 .heirs small{flex:none}
+.oh2 .ua+:is(.ua,.l){margin-top:12px}.oh2 .ua .err{margin-top:2px}.oh2 .ua>b{display:block;font-weight:600}
+@media(max-width:760px){
+  .oh2 .mp-c:has(.mp-a) .mp-x{display:none}
+  .oh2 .ctl:has(>.chip+.chip+.mp-c .mp-a){flex-wrap:wrap}.oh2 .ctl:has(>.chip+.chip+.mp-c .mp-a)::after{content:"";flex:0 0 100%;order:1}.oh2 .ctl:has(>.chip+.chip+.mp-c .mp-a)>:is(.mp-c,.sp,.send){order:2}.oh2 .ctl:has(>.chip+.chip+.mp-c .mp-a)>.mp-c{max-width:calc(100% - 48px)}
+  .oh2 .fail{max-width:100%}.oh2 .fail .b{height:40px}
+  .oh2 .set-r:has(>.acts)>.g{flex:1 1 130px}
+  .oh2 .ac .set-r{flex-wrap:nowrap}
+  .oh2 .set-r>.acts:has(>:nth-child(2)){flex:1 0 calc(100% - 38px);margin-left:38px;justify-content:flex-start}.oh2 .cli-on{padding-left:0}
+}
+
+/* Memory */
+.oh2 .page.mem{max-width:720px}
+.oh2 .mem .top{display:flex;align-items:center;gap:8px;margin-bottom:16px}.oh2 .mem .top h1{flex:1}
+.oh2 .mem .btn.p,.oh2 .mem .top .btn{display:inline-flex;align-items:center;gap:6px}
+.oh2 .mem-off{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
+.oh2 .mem-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.oh2 .mem-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.oh2 .mem-chip[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--act)}
+.oh2 .mem section{margin-top:22px}
+.oh2 .mem h2{padding:0 12px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.oh2 .mem-row{display:flex;align-items:center;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 44px}
+.oh2 .mem-row>button:first-child{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;text-align:left}
+.oh2 .mem-row>button:first-child:focus-visible{outline-offset:-2px} /* the row cuts off what is outside it */
+.oh2 .mem-row small{flex:none;padding:0 8px;color:var(--muted)}
+.oh2 .mem-row .ic{flex:none;margin-right:6px}
+.oh2 .mem-all{margin:44px 0 0 -2px}
+.oh2 .mem-none{display:grid;justify-items:center;gap:18px;padding:9vh 16px;text-align:center}
+.oh2 .mem-none p{max-width:36ch;font-size:16px;line-height:1.5}
+.oh2 .undo{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px;border-radius:999px;background:var(--pop);box-shadow:0 0 0 1px var(--line),0 8px 28px rgb(var(--shade)/.22);font-size:14px;transform:translateX(-50%);animation:undo-in .2s var(--ease-out-ui)}
+.oh2 .undo .btn{border-radius:999px}
+@keyframes undo-in{from{opacity:0;transform:translate(-50%,10px)}}
+@media(hover:hover){.oh2 .mem-row:hover{background:var(--soft)}.oh2 .mem-row .ic{opacity:0}.oh2 .mem-row:is(:hover,:focus-within) .ic{opacity:1}}
+/* Touch: swipe a row to forget it; opening it has the same button. */
+@media(hover:none){.oh2 .mem-row{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.oh2 .mem-row>*{scroll-snap-align:end}.oh2 .mem-row>button:first-child{flex:0 0 100%;scroll-snap-align:start}.oh2 .mem-row .ic{width:72px;height:44px;margin:0 0 0 6px;border-radius:12px;background:var(--danger-lightest);color:var(--danger)}}
+@media(max-width:760px){.oh2 .mem-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px}.oh2 .mem-chip{flex:none;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.oh2 .undo{animation:none}}
+.oh2 dialog select{min-height:40px}
+.oh2 .adv+.adv{margin-top:10px}
+
+/* The Mac app: an arrow on buttons, a hand only on links, and a calmer window when another app is in front. */
+html.is-tauri :is(.oh2,.oh2-vars) :is(button,summary,select,label,input[type=range],input[type=checkbox],.cd-file,.btn-inline){cursor:default}
+html.is-tauri.oh-behind .oh2 aside,html.is-tauri.oh-behind .oh2 header{opacity:.62}

@@ -1,0 +1,95 @@
+/* Settings > Connectors: the list, the detail page and connecting. Everything starts with cn-. */
+.oh2 .cn-root{font-size:13px;line-height:1.45}
+.oh2 .cn-root .find{height:40px;flex:none}.oh2 .cn-root .find .ic{margin-right:-8px}
+.oh2 .cn-root input[type=search]::-webkit-search-cancel-button{display:none}
+.oh2 .cn-root h3{font-size:13px;font-weight:600;color:var(--muted)}
+.oh2 .cn-group{margin-top:24px}.oh2 .cn-group>h3{margin:0 2px 8px}
+.oh2 .cn-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--sheet)}
+.oh2 .cn-list+.cn-list{margin-top:8px}
+.oh2 .cn-list>*+*{border-top:1px solid var(--line)}
+.oh2 .cn-list>.moves{position:relative;z-index:1;background:var(--sheet);border-radius:16px}
+.oh2 .cn-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;font-size:13px;color:var(--ink)}
+.oh2 .cn-list>:first-child .cn-row{border-radius:15px 15px 0 0}.oh2 .cn-list>:last-child .cn-row{border-radius:0 0 15px 15px}.oh2 .cn-list>:only-child .cn-row{border-radius:15px}
+.oh2 button.cn-row:active{transform:none;background:var(--soft)}.oh2 .cn-row:focus-visible{outline-offset:-3px}
+.oh2 .cn-row>.g{flex:1;min-width:0}.oh2 .cn-row b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oh2 .cn-row small{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oh2 .cn-row>svg{color:var(--muted)}
+@media(hover:hover){.oh2 button.cn-row:hover{background:var(--soft)}.oh2 .cn-adv:hover{background:var(--soft)}}
+
+.oh2 .cn-logo{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px}
+.oh2 .cn-logo img{width:26px;height:26px;object-fit:contain}.oh2 .cn-logo i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.oh2 .cn-logo b{display:grid;place-items:center;width:100%;height:100%;border-radius:8px;background:var(--track);font-size:14px;font-weight:600}
+.oh2 .cn-logo.big{width:48px;height:48px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}.oh2 .cn-logo.big img{width:32px;height:32px}.oh2 .cn-logo.big i{width:28px;height:28px}.oh2 .cn-logo.big b{font-size:20px;border-radius:12px}
+
+.oh2 .cn-st{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.oh2 .cn-st.on{color:var(--success-darker)}.oh2 .cn-st.warn{color:var(--warning-darker)}.oh2 .cn-st.bad{color:var(--danger)}.oh2 .cn-st.off{color:var(--ink)}
+.oh2 .cn-st.busy svg{animation:cn-turn .9s linear infinite}
+@keyframes cn-turn{to{transform:rotate(1turn)}}
+.oh2 .cn-av>[aria-hidden]{display:flex;align-items:center}.oh2 .cn-av [aria-hidden]>*+*{margin-left:-4px}.oh2 .cn-av [aria-hidden]>small{margin-left:5px}
+
+.oh2 .cn-cats{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px -4px}
+.oh2 .cn-cats button{min-height:32px;padding:0 12px;border-radius:16px;font-size:13px;color:var(--muted)}
+.oh2 .cn-cats [aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--input)}
+.oh2 .cn-adv{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:24px;padding:0 12px;border-radius:12px;font-size:13px;color:var(--muted)}
+.oh2 .cn-adv:active{transform:none}
+.oh2 .cn-note{margin:0 2px 12px;font-size:13px;color:var(--ink)}
+.oh2 .cn-none{padding:4px 2px;font-size:13px;color:var(--muted)}.oh2 .cn-none p{margin-bottom:12px;overflow-wrap:anywhere}.oh2 .cn-none .btn+.btn{margin-left:8px}
+.oh2 .cn-list .sk{display:block;margin:5px 0;max-width:100%}.oh2 .cn-list .sk.cn-logo{height:32px;margin:0;border-radius:8px}
+
+/* detail and connecting */
+.oh2 .cn-page{padding-bottom:16px}
+.oh2 .cn-back{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:0 0 12px -6px;padding:0 10px 0 4px;border-radius:12px;font-size:13px;color:var(--muted)}
+.oh2 .cn-back:hover{color:var(--ink)}
+.oh2 .cn-head{display:flex;align-items:center;gap:16px;min-height:48px}.oh2 .cn-head>div{min-width:0}
+.oh2 .cn-head h3{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.01em;color:var(--ink);outline:0;overflow-wrap:anywhere}
+.oh2 .cn-step{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.oh2 .cn-done{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--success-lightest);color:var(--success-darker)}.oh2 .cn-done svg{stroke-width:2}
+.oh2 .cn-line{margin-top:12px;font-size:15px}
+.oh2 .cn-sec{margin-top:24px}.oh2 .cn-sec>h3{margin-bottom:8px}
+.oh2 .cn-ask{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.oh2 .cn-ask li{justify-self:start;max-width:100%;padding:8px 14px;border-radius:16px 16px 16px 6px;background:var(--soft);font-size:13px}
+.oh2 .cn-facts{margin:24px 0 0;border-top:1px solid var(--line)}
+.oh2 .cn-fact{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.oh2 .cn-fact dt{color:var(--muted)}.oh2 .cn-fact dd{margin:0}
+.oh2 .cn-via,.oh2 .cn-p{margin-top:12px;font-size:13px;color:var(--muted)}.oh2 .cn-p:empty{margin:0}
+.oh2 .cn-err{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--danger-lightest);color:var(--danger-darkest);font-size:13px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.oh2 .cn-err.warn{background:var(--warning-lightest);color:var(--warning-darkest)}.oh2 .cn-err a{color:inherit;text-decoration:underline}
+.oh2 .cn-retry{display:flex;align-items:center;gap:12px;margin:0 0 8px}.oh2 .cn-retry span{flex:1}
+.oh2 .cn-acts{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px}
+.oh2 .cn-key,.oh2 .cn-form label{display:block;margin-top:24px;font-size:13px;font-weight:600}.oh2 .cn-form label{margin:0 0 12px}
+.oh2 .cn-key input,.oh2 .cn-form label input,.oh2 .cn-newkey input{display:block;width:100%;height:40px;margin-top:6px;padding:0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--input);font-size:14px;font-weight:400;outline:0}
+.oh2 .cn-root :is(.cn-key,.cn-form label,.cn-newkey) input:focus{box-shadow:inset 0 0 0 2px var(--act)}
+.oh2 .cn-newkey{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.oh2 .cn-newkey input{flex:1 1 220px;width:auto;margin:0}.oh2 .cn-newkey .btn{min-height:40px}
+.oh2 .cn-bots{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.oh2 .cn-bot{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 14px;font-size:13px}.oh2 .cn-bot+.cn-bot{border-top:1px solid var(--line)}
+.oh2 .cn-bot .t{flex:1}.oh2 .cn-bot:active{transform:none}.oh2 .cn-bot:focus-visible{outline-offset:-3px;border-radius:15px}
+.oh2 .cn-chk{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--muted);color:var(--on-accent)}.oh2 .cn-chk svg{stroke-width:2.5}
+.oh2 .cn-bot[aria-checked=true] .cn-chk{background:var(--accent);box-shadow:none}
+@media(hover:hover){.oh2 .cn-bot:hover{background:var(--soft)}}
+.oh2 .cn-card{margin-top:24px;border:1px solid var(--line);border-radius:16px;overflow:hidden}.oh2 .cn-sec>.cn-card{margin-top:0}.oh2 .cn-card .set-r{font-size:13px}
+.oh2 .cn-tools{margin-top:16px}.oh2 .cn-tools h4{margin:0 0 4px;font-size:13px;font-weight:600}.oh2 .cn-tools h4 span{margin-left:4px;font-weight:400;color:var(--muted)}
+.oh2 .cn-tools ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.oh2 .cn-tools li,.oh2 .cn-tools label{display:flex;align-items:center;gap:10px;min-height:32px;min-width:0;overflow-wrap:anywhere}.oh2 .cn-tools li>*{flex:1}
+.oh2 .cn-tools label{margin:0;font-size:13px;font-weight:400}.oh2 .cn-tools :is(label input){display:block;margin:0;padding:0;box-shadow:none}
+.oh2 .cn-tools input{flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.oh2 .cn-link{min-height:24px;font-size:12.5px;font-weight:500;color:var(--act);text-decoration:underline;text-underline-offset:3px;border-radius:4px}
+.oh2 .cn-remove{margin-top:40px}
+.oh2 .cn-more{margin:4px 0 0}.oh2 .cn-more summary{display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--muted);cursor:pointer;list-style:none}.oh2 .cn-more summary::-webkit-details-marker{display:none}
+.oh2 .cn-more[open] summary svg{transform:rotate(90deg)}.oh2 .cn-more>div{padding-top:8px;max-width:320px}.oh2 .cn-more label{margin-top:12px}
+.oh2 .cn-root .find+.cn-p{display:block;margin:8px 2px 0}.oh2 .cn-root .find+.cn-p:empty{margin:0}
+.oh2 .cn-res{list-style:none;margin:8px 0 0;padding:0}
+.oh2 .cn-res li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.oh2 .cn-res .g{flex:1;min-width:0;overflow-wrap:anywhere}
+.oh2 .cn-res b{display:block;font-weight:500}.oh2 .cn-res small{display:block}.oh2 .cn-res .two-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+@media(max-width:760px){
+.oh2 .cn-root .find,.oh2 .cn-key input,.oh2 .cn-form label input,.oh2 .cn-newkey input{height:44px;font-size:16px}
+.oh2 .cn-root .btn,.oh2 .cn-back,.oh2 .cn-cats button,.oh2 .cn-link,.oh2 .cn-more summary,.oh2 .cn-root .seg button,.oh2 .cn-tools li,.oh2 .cn-tools label{min-height:44px}
+.oh2 .cn-root .find input{height:100%}.oh2 .cn-row .g b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.oh2 .cn-root .find .ic{width:44px;height:44px;margin-right:-12px}
+.oh2 .cn-cats button{padding:0 14px;border-radius:22px}
+.oh2 .cn-row{gap:10px;min-height:60px}.oh2 .cn-av{display:none}
+.oh2 .cn-row small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.oh2 .cn-tools ul{grid-template-columns:minmax(0,1fr)}
+.oh2 .cn-card .set-r:has(.seg){flex-wrap:wrap;padding:10px 14px}.oh2 .cn-card .set-r .seg{flex:1 0 100%}
+.oh2 .cn-none .btn+.btn{margin-left:0}.oh2 .cn-none{display:flex;flex-wrap:wrap;gap:8px}.oh2 .cn-none p{flex:1 0 100%;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.oh2 .cn-st.busy svg{animation:none}}

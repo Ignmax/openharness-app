@@ -1,0 +1,521 @@
+@import "tailwindcss";
+@import "./personal.css";
+@import "./code.css";
+
+/* Kompas: warm paper (light) and muted warm charcoal (dark). One accent: sage. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #F7F5F0;
+  --bg-side: #F0EDE6;
+  --bg-inset: #EBE7DF;
+  --surface: #FFFFFF;
+  --surface-2: #EEEAE2;
+  --surface-3: #E3DED4;
+  --line: #E4DFD5;
+  --line-strong: #D3CDC1;
+
+  --ink: #24221E;
+  --ink-body: #3A3731;
+  --ink-2: #67625A;
+  --ink-3: #78726A;
+
+  --accent: #5E6B4E;
+  --accent-hover: #4E5A40;
+  --accent-soft: #E3E7DA;
+  --on-accent: #FFFFFF;
+
+  --success: #4D7A45;
+  --success-soft: #E3EEDF;
+  --danger: #A4433B;
+  --warning: #8A6A22;
+
+  /* Identity cards (white text stays >= 4.5:1 on the light end of each gradient) */
+  --soul: #A85F43;
+  --soul-deep: #7A3F2B;
+  --memory: #637A58;
+  --memory-deep: #3F5243;
+  --heartbeat: #8E6B30;
+  --heartbeat-deep: #634A20;
+  --id-ink: #FFF8EE;
+  --id-chip: rgba(255, 248, 238, 0.16);
+  --id-chip-hover: rgba(255, 248, 238, 0.28);
+  --id-shine: rgba(255, 240, 222, 0.42);
+
+  /* The orb: apricot, clay and sage light */
+  --glow-1: #F2C49B;
+  --glow-2: #D98B66;
+  --glow-3: #A9B88F;
+  --glow-hi: rgba(255, 250, 240, 0.95);
+
+  --scrim: rgba(36, 34, 30, 0.32);
+  --shadow-color: rgba(36, 34, 30, 0.12);
+  --shadow-soft: 0 1px 0 rgba(36, 34, 30, 0.04), 0 12px 32px -18px rgba(36, 34, 30, 0.28);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-serif: var(--font-sans); /* clean reset: one typeface, like the original */
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1D1C1A;
+    --bg-side: #22211E;
+    --bg-inset: #181715;
+    --surface: #282724;
+    --surface-2: #312F2B;
+    --surface-3: #3A3833;
+    --line: #33312D;
+    --line-strong: #44413B;
+
+    --ink: #EEEAE2;
+    --ink-body: #DAD5CB;
+    --ink-2: #A8A296;
+    --ink-3: #938D81;
+
+    --accent: #9DAC88;
+    --accent-hover: #AEBC9A;
+    --accent-soft: #343A2B;
+    --on-accent: #1D1C1A;
+
+    --success: #8DB383;
+    --success-soft: #26331F;
+    --danger: #D98A80;
+    --warning: #D2B06A;
+
+    --soul: #9A5A3E;
+    --soul-deep: #5E3322;
+    --memory: #5C6E52;
+    --memory-deep: #33412F;
+    --heartbeat: #7E5F2B;
+    --heartbeat-deep: #4A3818;
+    --id-shine: rgba(255, 228, 200, 0.22);
+
+    --glow-1: #E6B183;
+    --glow-2: #C2714F;
+    --glow-3: #8E9F76;
+    --glow-hi: rgba(255, 244, 228, 0.85);
+
+    --scrim: rgba(0, 0, 0, 0.55);
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --shadow-soft: 0 1px 0 rgba(0, 0, 0, 0.2), 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+h1,
+h2 {
+  font-family: var(--font-serif);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+
+/* ---------- Shared controls ---------- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.k-press {
+  transition: transform 140ms var(--ease-out);
+}
+.k-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.k-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.k-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.k-btn-primary {
+  background: var(--accent-ink);
+  color: var(--on-accent);
+}
+.k-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.k-btn-quiet {
+  color: var(--ink-body);
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.k-btn-quiet:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.k-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.k-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.k-icon-btn:active {
+  transform: scale(0.94);
+}
+.k-input {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.k-input::placeholder {
+  color: var(--ink-3);
+}
+.k-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.k-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.k-switch {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.k-switch > span {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow-color);
+  transition: transform 200ms var(--ease-out);
+}
+.k-switch.is-on {
+  background: var(--accent);
+}
+.k-switch.is-on > span {
+  transform: translateX(18px);
+}
+
+/* Tooltip for icon buttons: shows on hover and on keyboard focus. */
+.k-tip {
+  pointer-events: none;
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 50;
+  white-space: nowrap;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  transform: translate(-3px, -50%);
+  transition: opacity 120ms ease, transform 160ms var(--ease-out);
+}
+.group:hover > .k-tip,
+.group:focus-within > .k-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Modals: scrim fades, panel rises a little. */
+.k-scrim {
+  background: var(--scrim);
+  animation: k-fade 180ms ease-out;
+}
+.k-dialog {
+  box-shadow: 0 30px 80px -24px var(--shadow-color), 0 2px 6px var(--shadow-color);
+  animation: k-rise 220ms var(--ease-out);
+}
+.k-instant,
+.k-instant .k-dialog {
+  animation: none;
+}
+@keyframes k-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes k-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Identity surfaces (cards and editor header) */
+.k-id-surface {
+  position: relative;
+  overflow: hidden;
+  color: var(--id-ink);
+}
+.k-id-surface::before {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--id-shine), transparent 66%);
+  pointer-events: none;
+}
+.k-id-soul {
+  background: linear-gradient(150deg, var(--soul), var(--soul-deep));
+}
+.k-id-memory {
+  background: linear-gradient(150deg, var(--memory), var(--memory-deep));
+}
+.k-id-heartbeat {
+  background: linear-gradient(150deg, var(--heartbeat), var(--heartbeat-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-scrim,
+  .k-dialog {
+    animation: k-fade 120ms ease-out;
+  }
+  .k-tip,
+  .k-switch > span {
+    transition: opacity 120ms ease;
+  }
+}
+
+/* Chat Markdown (src/components/Markdown.tsx) */
+.md {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink-body);
+  overflow-wrap: anywhere;
+}
+/* Tailwind's preflight zeroes margins and list styles; these bring back reading rhythm. */
+.md > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.md > * + * {
+  margin-top: 0.7em;
+}
+.md strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+.md h3,
+.md h4 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.md h3 {
+  font-size: 1.18em;
+}
+.md h4 {
+  font-size: 1.04em;
+}
+.md > * + h3 {
+  margin-top: 1.1em;
+}
+.md > * + h4 {
+  margin-top: 1em;
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md ul,
+.md ol {
+  padding-left: 1.3em;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li + li {
+  margin-top: 0.25em;
+}
+.md li::marker {
+  color: var(--ink-3);
+}
+.md a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 2px;
+}
+.md a:hover {
+  text-decoration-color: var(--accent-ink);
+}
+.md :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.1em 0.38em;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.md blockquote {
+  padding-left: 0.9em;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.md-code {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.md-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.md-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+.md-copy:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.md-copy:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.md-copy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.md-code pre {
+  margin: 0;
+  padding: 11px 13px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.md-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.md-table th,
+.md-table td {
+  padding: 7px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.md-table th {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.md-table tr:last-child td {
+  border-bottom: 0;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-dot {
+    animation: none;
+  }
+}

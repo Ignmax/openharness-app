@@ -1,0 +1,19 @@
+.oh2 .pv{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:inherit;overflow:hidden}
+.oh2 .pv-bar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.oh2 .pv-url{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--input);font-size:14px;color:var(--ink)}
+.oh2 .pv-error{padding:8px 14px;font-size:13px;color:var(--danger)}
+.oh2 .pv-body{flex:1;min-height:0;display:flex}
+.oh2 .pv-stage{position:relative;flex:1;min-width:0;min-height:0}
+.oh2 .pv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.oh2 .pv-none{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.oh2 .pv-draw{position:absolute;inset:0;cursor:crosshair;touch-action:none;outline-offset:-3px}
+.oh2 .pv-draw:active{transform:none}
+.oh2 .pv-draw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.oh2 .pv-draw path{fill:none;stroke:var(--act);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.oh2 .pv-n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.oh2 .pv-draw .pv-n{position:absolute;transform:translate(0,-100%);pointer-events:none}
+.oh2 .pv-list{width:280px;flex:none;overflow:auto;border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.oh2 .pv-list .btn{flex:none;text-align:center}
+.oh2 .pv-item{display:flex;align-items:flex-start;gap:8px}
+.oh2 .pv-item textarea{flex:1;min-width:0;resize:vertical;padding:8px 10px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--input);font-size:14px;color:var(--ink)}
+@media (max-width:760px){.oh2 .pv-bar{padding-left:56px}.oh2 .pv-body{flex-direction:column}.oh2 .pv-list{width:auto;height:45%;border-left:0;border-top:1px solid var(--line)}.oh2 .pv-url,.oh2 .pv-item textarea{font-size:16px}}

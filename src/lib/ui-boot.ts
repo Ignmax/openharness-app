@@ -1,0 +1,3 @@
+// The look of Personal before React loads, so a dark window never flashes white. Same result as useUiPrefs.
+export const UI_STORAGE = "oh-ui";
+export const UI_BOOT = `try{var u=JSON.parse(localStorage.getItem("${UI_STORAGE}")||"{}"),h=document.documentElement,m=u.theme==="dark"||u.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",v=u.vars&&u.vars[m]||{};h.dataset.ohTheme=m;if(window.__TAURI__)h.classList.add("is-tauri");for(var k in v)if(/^--t-[a-zA-Z]+$/.test(k)&&/^#[0-9A-F]{6}$/i.test(v[k]))h.style.setProperty(k,v[k]);h.style.setProperty("--zm",{s:".92",l:"1.14"}[u.size]||"1");if(u.motion===false)h.classList.add("oh-still")}catch(e){}`;
